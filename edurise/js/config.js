@@ -9,6 +9,6 @@ const CFG = {
   cls: "8A1", // lớp đang xem (tự cập nhật)
   gvcn: "", // giáo viên chủ nhiệm lớp đang xem (tự cập nhật)
   // Supabase: dán URL và khóa "anon public" của dự án vào đây (xem SETUP.md)
-  sbUrl: "https://fqudotycznsfcjymgemr.supabase.co/rest/v1/",
+  sbUrl: "https://fqudotycznsfcjymgemr.supabase.co",
   sbKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxdWRvdHljem5zZmNqeW1nZW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMzA5NTQsImV4cCI6MjExMjgwNjk1NH0.w_1Jc_8q7uRL6__2u0nTpzAA6mk5szfZyOVb3lsfE1k",
 };
