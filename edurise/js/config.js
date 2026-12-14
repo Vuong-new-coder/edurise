@@ -1,0 +1,14 @@
+/* CẤU HÌNH: đổi tên ứng dụng, trường, lớp ở đây, các nơi khác tự cập nhật */
+const CFG = {
+  appA: "Edu", // phần đầu của tên ứng dụng
+  appB: "Rise", // phần sau, hiện màu vàng
+  school: "Trường THCS Trường Vinh 3",
+  term: "HK1 2026–2027",
+  demo: false, // hiện nút điền nhanh tài khoản demo ở màn hình đăng nhập (đặt false khi nộp chính thức)
+  home: "8A1", // lớp mặc định của giáo viên, học sinh, phụ huynh
+  cls: "8A1", // lớp đang xem (tự cập nhật)
+  gvcn: "", // giáo viên chủ nhiệm lớp đang xem (tự cập nhật)
+  // Supabase: dán URL và khóa "anon public" của dự án vào đây (xem SETUP.md)
+  sbUrl: "https://fqudotycznsfcjymgemr.supabase.co/rest/v1/",
+  sbKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxdWRvdHljem5zZmNqeW1nZW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMzA5NTQsImV4cCI6MjExMjgwNjk1NH0.w_1Jc_8q7uRL6__2u0nTpzAA6mk5szfZyOVb3lsfE1k",
+};

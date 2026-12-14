@@ -1,0 +1,383 @@
+/* Giao diện EduPulse: biến màu, bố cục, thành phần */
+:root {
+  --bg: #f5f3fc;
+  --card: #fff;
+  --ink: #1d1640;
+  --mut: #6a6488;
+  --line: #e0dcf0;
+  --g: #5b3fd4;
+  --y: #ffc53d;
+  --r: #d6452f;
+  --b: #5b3fd4;
+  --ok: #e9e3fc;
+  --warn: #fff3cf;
+  --bad: #fde4df;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #120e24;
+    --card: #1c1636;
+    --ink: #efebfd;
+    --mut: #aaa3cc;
+    --line: #2d2552;
+    --g: #a99aff;
+    --ok: #2a2058;
+    --warn: #3c3210;
+    --bad: #40201a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #120e24;
+  --card: #1c1636;
+  --ink: #efebfd;
+  --mut: #aaa3cc;
+  --line: #2d2552;
+  --g: #a99aff;
+  --ok: #2a2058;
+  --warn: #3c3210;
+  --bad: #40201a;
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.5 "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+}
+header {
+  background: #2d1b69;
+  color: #fff;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+header h1 i {
+  font-style: normal;
+  color: var(--y);
+}
+header small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.75;
+  font-size: 12px;
+}
+.roles {
+  display: flex;
+  gap: 4px;
+  background: #1f1250;
+  padding: 3px;
+  border-radius: 99px;
+}
+.roles button {
+  border: 0;
+  background: none;
+  color: #d9d2f5;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font: inherit;
+  cursor: pointer;
+}
+.roles button.on {
+  background: var(--y);
+  color: #1d1640;
+  font-weight: 700;
+}
+nav {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 0 12px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+nav button {
+  border: 0;
+  background: none;
+  color: var(--mut);
+  padding: 13px 14px;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+nav button.on {
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--y);
+}
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 14px 60px;
+}
+h2 {
+  margin: 4px 0 14px;
+  font-size: 20px;
+}
+.grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.big {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.mut {
+  color: var(--mut);
+  font-size: 13px;
+}
+.wrap {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 640px;
+}
+th,
+td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+th {
+  font-size: 12px;
+  color: var(--mut);
+  font-weight: 500;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+td input {
+  width: 54px;
+  text-align: center;
+}
+:focus-visible {
+  outline: 3px solid var(--b);
+  outline-offset: 1px;
+}
+.btn {
+  background: var(--g);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-theme="dark"] .btn,
+:root:not([data-theme="light"]) .btn {
+  color: #120e24;
+}
+.btn.alt {
+  background: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.t-ok {
+  background: var(--ok);
+  color: var(--g);
+}
+.t-w {
+  background: var(--warn);
+  color: #8a6500;
+}
+.t-b {
+  background: var(--bad);
+  color: var(--r);
+}
+.bar {
+  height: 8px;
+  background: var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+}
+.hm {
+  display: flex;
+  gap: 3px;
+}
+.hm b {
+  width: 15px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--ok);
+  cursor: pointer;
+  display: block;
+}
+.hm b.e {
+  background: var(--y);
+}
+.hm b.x {
+  background: var(--r);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.risk {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.rn {
+  min-width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 20px;
+}
+.msg {
+  border-left: 4px solid var(--y);
+  padding: 6px 12px;
+  margin: 8px 0;
+  background: var(--bg);
+  border-radius: 0 6px 6px 0;
+}
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rank .p {
+  width: 28px;
+  font-weight: 800;
+  color: var(--mut);
+}
+.rank .bar {
+  flex: 1;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  background: #2d1b69;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 8px;
+  opacity: 0;
+  transition: 0.25s;
+  pointer-events: none;
+}
+#toast.s {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* Đăng nhập */
+body.login header,
+body.login nav {
+  display: none;
+}
+.loginbox {
+  max-width: 380px;
+  margin: 8vh auto 0;
+  display: grid;
+  gap: 12px;
+}
+.loginbox label,
+.grid label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.loginbox input,
+.grid label input,
+.grid label select {
+  width: 100%;
+}
+.lt {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.lt i {
+  font-style: normal;
+  color: var(--y);
+}
+.lerr {
+  color: var(--r);
+  font-size: 13px;
+  min-height: 1em;
+}
+.demo summary {
+  cursor: pointer;
+  color: var(--mut);
+  font-size: 13px;
+}
+.demo div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.demo .btn {
+  padding: 5px 10px;
+  font-size: 13px;
+}
