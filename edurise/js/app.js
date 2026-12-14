@@ -45,7 +45,7 @@ function render() {
     selStu = 0;
     render();
   };
-  if (!can("g"))
+  if (!canGrade())
     document.querySelectorAll("td input").forEach((e) => (e.disabled = true));
   document.querySelectorAll("[data-t]").forEach(
     (b) =>

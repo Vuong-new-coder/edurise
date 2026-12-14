@@ -42,7 +42,8 @@ const toUser = (p) => ({
   n: (p.role == "Phụ huynh" ? "Phụ huynh em " : "") + p.name,
   r: p.role,
   c: p.class || undefined,
-  sub: p.sub || undefined,
+  sub: p.sub ? p.sub.split(",").join(", ") : undefined,
+  subs: p.sub ? p.sub.split(",") : [],
   cs: p.classes || undefined,
   sid: p.sid,
   to: p.sid != null ? p.sid % 4 : 0,
@@ -55,7 +56,13 @@ const toUser = (p) => ({
 const STAFF = () => PROF.filter((a) => isStaffRole(a.r));
 const PUPILS = () => PROF.filter((a) => a.r == "Học sinh");
 const myClasses = () =>
-  !U ? [] : isAll(U.r) ? CLASSES.map((c) => c[0]) : U.cs || [U.c || CFG.home];
+  !U
+    ? []
+    : isAll(U.r)
+      ? CLASSES.map((c) => c[0])
+      : U.r == "GV chủ nhiệm"
+        ? [U.c].concat((U.cs || []).filter((x) => x != U.c))
+        : U.cs || [U.c || CFG.home];
 const regMsg = (st) =>
   st == "pending"
     ? "Tài khoản đang chờ giáo viên chủ nhiệm duyệt."
@@ -136,6 +143,7 @@ function startSession(a) {
   role = a.r;
   myTo = a.to != null ? a.to : 0;
   selStu = a.sid != null ? a.sid : 0;
+  V.sub = a.subs && a.subs.length ? a.subs[0] : SUBS[0];
   loadClass(isAll(role) ? CFG.home : myClasses()[0]);
   tab = R[role].t[0][0];
   V.logs.unshift(a.n + " đăng nhập (" + a.r + ")");
@@ -233,7 +241,7 @@ const baseRender = render;
 render = function () {
   if (!U) return regMode ? regScreen() : loginScreen();
   document.body.classList.remove("login");
-  if (U.r == "GV bộ môn") V.sub = U.sub;
+  if (U.r == "GV bộ môn" && !U.subs.includes(V.sub)) V.sub = U.subs[0] || SUBS[0];
   baseRender();
   const box = document.getElementById("roles");
   box.style.background = "none";
@@ -241,7 +249,7 @@ render = function () {
     '<span style="color:#fff;font-size:13px;text-align:right"><b>' + U.n + '</b><br><span style="opacity:.75">' + U.r +
     '</span></span><button class="btn alt" style="color:#fff;border-color:#6b55c4;margin-left:10px" onclick="logout()">Đăng xuất</button>';
   const gs = document.getElementById("gs");
-  if (gs && U.r == "GV bộ môn") { gs.value = U.sub; gs.disabled = true; }
+  if (gs && U.r == "GV bộ môn") Array.from(gs.options || []).forEach((o) => { if (!U.subs.includes(o.value)) o.remove(); });
 };
 
 // ---------- Menu ----------
@@ -254,7 +262,7 @@ Object.keys(R).forEach((r) => R[r].t.push(["acct", "Mật khẩu của tôi"]));
 // ---------- Tài khoản của tôi ----------
 V.acct = () =>
   '<h2>Tài khoản của tôi</h2><div class="card"><b>' + U.n + '</b><div class="mut">Tên đăng nhập: ' + U.u + " · Vai trò: " + U.r +
-  (U.c ? " · Lớp " + U.c : "") + (U.sub ? " · Môn " + U.sub + " · Các lớp: " + (U.cs || []).join(", ") : "") + "</div></div>" +
+  (U.r == "GV chủ nhiệm" ? " · Chủ nhiệm lớp " + U.c : "") + (U.r == "Học sinh" || U.r == "Phụ huynh" ? " · Lớp " + U.c : "") + (U.sub ? " · Dạy môn " + U.sub + " ở lớp " + (U.cs || []).join(", ") : U.r == "GV chủ nhiệm" ? " · Không dạy môn nào" : "") + "</div></div>" +
   '<div class="card" style="margin-top:12px"><b>Đổi mật khẩu</b><div class="row" style="margin-top:8px">' +
   '<input id="pw0" type="password" placeholder="Mật khẩu hiện tại" autocomplete="current-password"><input id="pw1" type="password" placeholder="Mật khẩu mới, từ 6 ký tự" autocomplete="new-password">' +
   '<input id="pw2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password"><button class="btn" onclick="changePw()">Lưu mật khẩu</button></div>' +
@@ -278,6 +286,7 @@ const canManage = (a) =>
   a.u == U.u ? false : isAdm() ? true : isAll(role) ? a.r != "Hiệu trưởng" && a.r != "Hiệu phó" && a.r != "Quản trị viên (Admin)" : role == "GV chủ nhiệm" ? a.c == U.c && STUDENT_ROLES.includes(a.r) : false;
 const acts = (a) =>
   '<button class="btn alt" onclick="resetPw(' + quote(a.u) + ')">Đặt lại MK</button> <button class="btn alt" onclick="lockU(' + quote(a.u) + ')">' + (a.lock ? "Mở khóa" : "Khóa") + "</button>" +
+  (a.r == "GV chủ nhiệm" || a.r == "GV bộ môn" ? ' <button class="btn alt" onclick="setTeach(' + quote(a.u) + ')">Phân công dạy</button>' : "") +
   (isStaffRole(a.r) ? ' <button class="btn alt" onclick="delStaff(' + quote(a.u) + ')">' + (V.delAsk == a.u ? "Xác nhận xóa" : "Xóa") + "</button>" : "");
 V.users = () => {
   const cl = CLASSES.map((c) => c[0]);
@@ -288,11 +297,11 @@ V.users = () => {
       '<div class="card"><b>Tạo tài khoản mới</b><div class="grid" style="margin-top:8px"><label>Họ và tên<input id="an"></label><label>Tên đăng nhập<input id="au" placeholder="viết thường, không dấu" autocapitalize="none"></label>' +
       '<label>Mật khẩu ban đầu<input id="ap" value="' + DEFPW + '"></label><label>Vai trò<select id="ar">' +
       opt(isAdm() ? ["Hiệu trưởng", "Hiệu phó", "GV chủ nhiệm", "GV bộ môn"] : ["GV chủ nhiệm", "GV bộ môn"]) + "</select></label>" +
-      '<label>Lớp chủ nhiệm (chỉ GVCN)<select id="ac">' + opt(cl) + '</select></label><label>Môn dạy (chỉ GV bộ môn)<select id="as">' + opt(SUBS) + "</select></label>" +
-      '<label>Các lớp dạy (chỉ GV bộ môn)<select id="acs" multiple size="4">' + opt(cl) + "</select></label></div>" +
+      '<label>Lớp chủ nhiệm (chỉ GVCN)<select id="ac">' + opt(cl) + '</select></label><label>Môn dạy (GV bộ môn bắt buộc, GV chủ nhiệm có thể bỏ trống)<select id="as" multiple size="5">' + opt(SUBS) + "</select></label>" +
+      '<label>Các lớp dạy (nếu có dạy môn)<select id="acs" multiple size="4">' + opt(cl) + "</select></label></div>" +
       '<div class="row" style="margin-top:8px"><button class="btn" id="ab" onclick="addStaff()">Tạo tài khoản</button><span id="aerr" class="lerr" role="alert"></span></div></div>' +
       '<div class="card wrap" style="margin-top:12px"><table><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Phụ trách</th><th>Trạng thái</th><th></th></tr>' +
-      STAFF().map((a) => "<tr><td>" + a.n + "</td><td>" + a.u + "</td><td>" + a.r + "</td><td>" + (a.r == "GV chủ nhiệm" ? "Lớp " + a.c : a.r == "GV bộ môn" ? a.sub + ": " + (a.cs || []).join(", ") : "–") +
+      STAFF().map((a) => "<tr><td>" + a.n + "</td><td>" + a.u + "</td><td>" + a.r + "</td><td>" + (a.r == "GV chủ nhiệm" ? "Chủ nhiệm " + a.c + (a.sub ? " · dạy " + a.sub + " ở " + (a.cs || []).join(", ") : " · không dạy môn") : a.r == "GV bộ môn" ? a.sub + ": " + (a.cs || []).join(", ") : "–") +
         '</td><td><span class="tag ' + (a.lock ? "t-b" : "t-ok") + '">' + (a.lock ? "Đã khóa" : "Hoạt động") + "</span></td><td>" + (canManage(a) ? acts(a) : '<span class="mut">Không có quyền</span>') + "</td></tr>").join("") + "</table></div>"
     : "";
   return (
@@ -329,16 +338,68 @@ window.addStaff = async () => {
   if (!n) return (e.textContent = "Nhập họ và tên");
   if (!/^[a-z0-9._-]{3,20}$/.test(u) || u.indexOf("ph-") == 0) return (e.textContent = "Tên đăng nhập gồm 3 đến 20 ký tự: chữ thường không dấu, số, dấu . _ -");
   if (p.length < 6) return (e.textContent = "Mật khẩu cần từ 6 ký tự");
-  const cs = Array.from(g("acs").selectedOptions).map((o) => o.value);
-  if (r == "GV bộ môn" && !cs.length) return (e.textContent = "Chọn ít nhất một lớp mà giáo viên dạy");
+  const subs = ["GV chủ nhiệm", "GV bộ môn"].includes(r) ? Array.from(g("as").selectedOptions).map((o) => o.value) : [];
+  let cs = Array.from(g("acs").selectedOptions).map((o) => o.value);
+  if (r == "GV bộ môn" && !subs.length) return (e.textContent = "Giáo viên bộ môn cần chọn ít nhất một môn dạy");
+  if (subs.length && !cs.length) {
+    if (r == "GV bộ môn") return (e.textContent = "Chọn ít nhất một lớp mà giáo viên dạy");
+    cs = [g("ac").value];
+  }
   g("ab").disabled = true;
   e.textContent = "";
   const s = await sb2.auth.signUp({ email: u + MAIL, password: p, options: { data: { username: u, name: n } } });
   if (s.error) { g("ab").disabled = false; return (e.textContent = /already|registered/i.test(s.error.message) ? "Tên đăng nhập đã tồn tại" : s.error.message); }
-  const ok = await rpc("make_staff", { p_username: u, p_name: n, p_role: r, p_class: g("ac").value, p_sub: g("as").value, p_classes: cs });
+  const ok = await rpc("make_staff", { p_username: u, p_name: n, p_role: r, p_class: g("ac").value, p_sub: subs.join(","), p_classes: subs.length ? cs : [] });
   if (ok) { V.logs.unshift(U.n + " tạo tài khoản " + u + " (" + r + ")"); await refresh(); toast("Đã tạo tài khoản " + u); }
   else g("ab").disabled = false;
 };
+
+window.setTeach = async (u) => {
+  const a = PROF.find((x) => x.u == u);
+  if (!a) return;
+  const s = prompt("Môn dạy của " + a.n + ", cách nhau bằng dấu phẩy.\nCác môn: " + SUBS.join(", ") + "\nĐể trống nếu không dạy môn nào.", (a.subs || []).join(", "));
+  if (s === null) return;
+  const subs = s.split(",").map((x) => x.trim()).filter(Boolean),
+    bad = subs.find((x) => !SUBS.includes(x));
+  if (bad) return toast("Không có môn: " + bad);
+  let cls = [];
+  if (subs.length) {
+    const c = prompt("Các lớp " + a.n + " dạy, cách nhau bằng dấu phẩy. Ví dụ: 8A1, 8A2", (a.cs || [a.c]).filter(Boolean).join(", "));
+    if (c === null) return;
+    cls = c.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean);
+    const bc = cls.find((x) => !CLASSES.some((y) => y[0] == x));
+    if (bc) return toast("Không có lớp " + bc);
+    if (!cls.length) return toast("Nhập ít nhất một lớp");
+  }
+  if (await rpc("set_teaching", { p_username: u, p_sub: subs.join(","), p_classes: cls })) {
+    V.logs.unshift(U.n + " phân công dạy cho " + a.n);
+    await refresh();
+    toast("Đã cập nhật phân công dạy");
+  }
+};
+
+// Quyền nhập điểm: chỉ môn mình dạy, ở lớp mình dạy
+window.canGrade = () =>
+  !!U && ["GV chủ nhiệm", "GV bộ môn"].includes(U.r) && (U.subs || []).includes(V.sub) && (U.cs || []).includes(CFG.cls);
+const gradesBase = V.grades;
+V.grades = function () {
+  let n = "";
+  if (U && ["GV chủ nhiệm", "GV bộ môn"].includes(U.r) && !canGrade())
+    n = '<div class="msg">' + (!(U.subs || []).length ? "Bạn không dạy môn nào nên chỉ xem sổ điểm." : "Môn này bạn chỉ xem. Bạn nhập điểm môn " + U.sub + " ở lớp " + (U.cs || []).join(", ") + ".") + "</div>";
+  return n + gradesBase();
+};
+
+// Lớp chưa có học sinh: hiện hướng dẫn thay vì lỗi
+["home", "squad", "duty", "par", "rank", "me", "goal"].forEach((k) => {
+  const f = V[k];
+  V[k] = function () {
+    if (D.length) return f();
+    return (
+      (myClasses().length > 1 && CLSTABS.includes(k) ? clsBar() : "") +
+      '<h2>Lớp ' + CFG.cls + ' chưa có học sinh</h2><div class="card"><p class="mut">Học sinh bấm "Đăng ký tài khoản học sinh" ở màn hình đăng nhập, giáo viên chủ nhiệm duyệt ở tab "Duyệt đăng ký". Sau khi được duyệt, học sinh xuất hiện ở đây.</p></div>'
+    );
+  };
+});
 
 // ---------- Duyệt đăng ký ----------
 V.reg = () => {

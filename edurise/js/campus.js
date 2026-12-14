@@ -19,9 +19,14 @@ R["Tổ trưởng"] = {
     ["rank", "Thi đua"],
   ],
 };
-const canMark = (i) => can("a") && (role != "Tổ trưởng" || i % 4 == myTo);
+const canMark = (i) =>
+  can("a") &&
+  (role != "Tổ trưởng" || i % 4 == myTo) &&
+  (role != "GV chủ nhiệm" || !U || CFG.cls == U.c);
 const markMsg = () =>
-  role == "Tổ trưởng"
+  role == "GV chủ nhiệm"
+    ? "Giáo viên chủ nhiệm chỉ điểm danh lớp chủ nhiệm của mình"
+    : role == "Tổ trưởng"
     ? "Tổ trưởng chỉ điểm danh thành viên tổ mình"
     : "Vai trò này chỉ được xem điểm danh";
 
@@ -97,8 +102,10 @@ V.squad = () =>
   '</h2><div class="grid">' +
   [0, 1, 2, 3]
     .map((t) => {
-      const m = D.filter((s) => s.id % 4 == t),
-        a = m.reduce((x, s) => x + gpa(s), 0) / m.length,
+      const m = D.filter((s) => s.id % 4 == t);
+      if (!m.length)
+        return '<div class="card"><b>Tổ ' + (t + 1) + '</b><div class="mut">Chưa có thành viên</div></div>';
+      const a = m.reduce((x, s) => x + gpa(s), 0) / m.length,
         ab = m.reduce((x, s) => x + absN(s), 0),
         mine = role == "Tổ trưởng" && t == myTo;
       return (
@@ -143,13 +150,13 @@ V.school = () => {
       c,
       g,
       n: d.length,
-      av: d.reduce((a, s) => a + gpa(s), 0) / d.length,
-      att: 100 - (d.reduce((a, s) => a + absN(s), 0) / (d.length * DAYS)) * 100,
+      av: d.length ? d.reduce((a, s) => a + gpa(s), 0) / d.length : 0,
+      att: d.length ? 100 - (d.reduce((a, s) => a + absN(s), 0) / (d.length * DAYS)) * 100 : 100,
       rk: d.filter((s) => risk(s).score >= 50).length,
     };
   });
   const tot = L.reduce((a, c) => a + c.n, 0),
-    avg = L.reduce((a, c) => a + c.av * c.n, 0) / tot;
+    avg = tot ? L.reduce((a, c) => a + c.av * c.n, 0) / tot : 0;
   return (
     "<h2>Toàn trường: " +
     L.length +

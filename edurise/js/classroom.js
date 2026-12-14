@@ -48,7 +48,7 @@ V.duty = () => {
         '<div class="rank"><b style="width:140px">' +
         p[0] +
         '</b><span style="flex:1">' +
-        D[p[1]].name +
+        (D[p[1]] ? D[p[1]].name : "Chưa phân công") +
         '<div class="mut">' +
         p[2] +
         "</div></span></div>",

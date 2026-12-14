@@ -37,7 +37,7 @@ const R = {
   },
   "GV chủ nhiệm": {
     e: "ga",
-    d: "Quản lý lớp: sửa điểm, sửa điểm danh, theo dõi cảnh báo và liên lạc phụ huynh.",
+    d: "Quản lý lớp chủ nhiệm: điểm danh, cảnh báo, liên lạc phụ huynh. Nếu có dạy môn nào thì nhập điểm môn đó.",
     t: [
       ["home", "Tổng quan"],
       ["grades", "Sổ điểm"],
