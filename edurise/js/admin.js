@@ -1,10 +1,10 @@
 /* Quản trị: tài khoản, ma trận phân quyền, toàn trường, nhật ký */
 const ACC = [
   ["Admin hệ thống", "Quản trị viên (Admin)", false],
-  ["Nguyễn Văn Hùng", "Hiệu trưởng", false],
-  ["Trần Thị Lan", "Hiệu phó", false],
+  ["Nguyễn Văn A", "Hiệu trưởng", false],
+  ["Nguyễn Thị B", "Hiệu phó", false],
   [CFG.gvcn, "GV chủ nhiệm", false],
-  ["Phan Minh Tuấn", "GV bộ môn", false],
+  ["Nguyễn AB", "GV bộ môn", false],
   [stuName(4, 4), "Lớp trưởng", false],
   [stuName(4, 5), "Lớp phó", false],
   [stuName(4, 6), "Cán bộ lớp", false],

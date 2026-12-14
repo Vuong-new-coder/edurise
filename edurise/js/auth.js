@@ -50,7 +50,6 @@ const toUser = (p) => ({
   st: p.status,
   lock: p.locked,
   d: p.dob,
-  ph: p.phone,
   t: Date.parse(p.created_at),
 });
 const STAFF = () => PROF.filter((a) => isStaffRole(a.r));
@@ -198,7 +197,7 @@ function regScreen(done) {
         "</b>. Giáo viên chủ nhiệm sẽ duyệt tài khoản. Sau khi được duyệt, em đăng nhập bằng tên đăng nhập và mật khẩu vừa tạo. Phụ huynh dùng tên đăng nhập <b>ph-" + done +
         '</b> với cùng mật khẩu đó.</p></div><button class="btn" style="width:100%" onclick="regBack()">Về màn hình đăng nhập</button>'
       : '<label>Họ và tên<input id="rn" autocomplete="name"></label><label>Lớp<select id="rc">' + opt(CLASSES.map((c) => c[0]), CFG.home) + "</select></label>" +
-        '<label>Ngày sinh<input id="rd" type="date"></label><label>Số điện thoại phụ huynh<input id="rp" type="tel" inputmode="numeric" autocomplete="tel"></label>' +
+        '<label>Ngày sinh<input id="rd" type="date"></label>' +
         '<label>Tên đăng nhập<input id="ru" autocapitalize="none" spellcheck="false" placeholder="viết thường, không dấu"></label>' +
         '<label>Mật khẩu<input id="r1" type="password" autocomplete="new-password" placeholder="Từ 6 ký tự"></label>' +
         '<label>Nhập lại mật khẩu<input id="r2" type="password" autocomplete="new-password"></label>' +
@@ -212,11 +211,10 @@ window.doReg = async () => {
   const g = (id) => document.getElementById(id).value.trim(),
     e = document.getElementById("rerr"),
     n = clean(g("rn")), c = g("rc"), d = g("rd"),
-    ph = g("rp").replace(/[\s.]/g, ""), u = g("ru").toLowerCase(),
+    u = g("ru").toLowerCase(),
     p = document.getElementById("r1").value;
   if (n.length < 5 || n.split(" ").length < 2) return (e.textContent = "Nhập đầy đủ họ và tên");
   if (!d || d > new Date().toISOString().slice(0, 10) || d < "2005-01-01") return (e.textContent = "Ngày sinh chưa hợp lệ");
-  if (!/^0\d{9}$/.test(ph)) return (e.textContent = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0");
   if (!/^[a-z0-9._-]{3,20}$/.test(u) || u.indexOf("ph-") == 0)
     return (e.textContent = "Tên đăng nhập gồm 3 đến 20 ký tự: chữ thường không dấu, số, dấu . _ -");
   if (p.length < 6) return (e.textContent = "Mật khẩu cần từ 6 ký tự");
@@ -224,7 +222,7 @@ window.doReg = async () => {
   const b = document.getElementById("rb");
   b.disabled = true;
   e.textContent = "";
-  const mk = (user) => sb.auth.signUp({ email: user + MAIL, password: p, options: { data: { username: user, name: n, class: c, dob: d, phone: ph } } });
+  const mk = (user) => sb.auth.signUp({ email: user + MAIL, password: p, options: { data: { username: user, name: n, class: c, dob: d } } });
   let r = await mk(u);
   if (r.error) {
     b.disabled = false;
@@ -408,8 +406,8 @@ V.reg = () => {
   return (
     '<h2>Duyệt đăng ký học sinh</h2><p class="mut">' + (isAll(role) ? "Tất cả các lớp" : "Lớp " + U.c) + " · " + np + " đăng ký đang chờ duyệt. Khi duyệt, học sinh được thêm vào danh sách lớp.</p>" +
     (L.length
-      ? '<div class="card wrap"><table><tr><th>Họ tên</th><th>Lớp</th><th>Ngày sinh</th><th>SĐT phụ huynh</th><th>Tên đăng nhập</th><th>Trạng thái</th><th></th></tr>' +
-        L.map((r) => "<tr><td>" + r.n + "</td><td>" + r.c + "</td><td>" + (r.d ? r.d.split("-").reverse().join("/") : "") + "</td><td>" + (r.ph || "") + "</td><td>" + r.u +
+      ? '<div class="card wrap"><table><tr><th>Họ tên</th><th>Lớp</th><th>Ngày sinh</th><th>Tên đăng nhập</th><th>Trạng thái</th><th></th></tr>' +
+        L.map((r) => "<tr><td>" + r.n + "</td><td>" + r.c + "</td><td>" + (r.d ? r.d.split("-").reverse().join("/") : "") + "</td><td>" + r.u +
           '</td><td><span class="tag ' + (r.st == "approved" ? "t-ok" : r.st == "pending" ? "t-w" : "t-b") + '">' + (r.st == "approved" ? "Đã duyệt" : r.st == "pending" ? "Chờ duyệt" : "Từ chối") + "</span></td><td>" +
           (r.st == "pending" ? '<button class="btn" onclick="regOk(' + quote(r.u) + ')">Duyệt</button> <button class="btn alt" onclick="regNo(' + quote(r.u) + ')">Từ chối</button>' : "") + "</td></tr>").join("") + "</table></div>"
       : '<div class="card mut">Chưa có đăng ký nào.</div>')

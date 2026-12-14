@@ -176,3 +176,23 @@ grant execute on function public.approve_student, public.reject_student, public.
 --      Email: admin@users.edurise.app   Password: (mật khẩu của bạn)   Tích "Auto Confirm User"
 -- 2) Chạy lệnh dưới đây (bỏ dấu -- ở đầu dòng):
 -- update public.profiles set role = 'Quản trị viên (Admin)', name = 'Admin hệ thống', status = 'approved' where username = 'admin';
+
+
+
+
+
+
+
+
+
+
+
+
+
+insert into public.profiles (id, username, name, role, status)
+select id, 'admin', 'Admin hệ thống', 'Quản trị viên (Admin)', 'approved'
+from auth.users where email = 'admin@users.edurise.app'
+on conflict (id) do update
+set role = 'Quản trị viên (Admin)', status = 'approved', name = 'Admin hệ thống';
+
+select username, role, status from public.profiles;
