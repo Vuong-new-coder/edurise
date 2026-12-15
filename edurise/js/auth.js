@@ -15,7 +15,7 @@ async function signIn(u, p) {
   if (r.error && CFG.mailBase) r = await sb.auth.signInWithPassword({ email: u + MAIL_OLD, password: p });
   return r;
 }
-const mailErr = (m) => (/is invalid/i.test(m) ? "Email đăng nhập bị Supabase từ chối. Hãy điền mailBase (email thật của bạn) trong config.js." : "Không đăng ký được: " + m);
+const mailErr = (m) => (/rate limit/i.test(m) ? "Supabase đang giới hạn gửi email. Hãy tắt Confirm email trong Supabase (Authentication > Providers > Email) rồi thử lại." : /is invalid/i.test(m) ? "Email đăng nhập bị Supabase từ chối. Hãy điền mailBase (email thật của bạn) trong config.js." : "Không đăng ký được: " + m);
 const pad2 = (n) => String(n).padStart(2, "0");
 const clean = (s) => String(s).replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim();
 const opt = (a, sel) =>
@@ -273,7 +273,7 @@ render = function () {
   box.style.background = "none";
   box.innerHTML =
     '<span style="color:#fff;font-size:13px;text-align:right"><b>' + U.n + '</b><br><span style="opacity:.75">' + U.r +
-    '</span></span><button class="btn alt" style="color:#fff;border-color:#6b55c4;margin-left:10px" onclick="logout()">Đăng xuất</button>';
+    '</span></span><button class="btn alt" style="color:#fff;border-color:rgba(255,255,255,.45);margin-left:10px" onclick="logout()">Đăng xuất</button>';
   const gs = document.getElementById("gs");
   if (gs && U.r == "GV bộ môn") Array.from(gs.options || []).forEach((o) => { if (!U.subs.includes(o.value)) o.remove(); });
 };

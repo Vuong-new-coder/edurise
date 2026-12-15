@@ -7,7 +7,7 @@ const $ = (h) => {
 function stuSel() {
   if (U && U.sid != null) {
     selStu = U.sid;
-    return "<b>" + D[selStu].name + "</b>";
+    return "<b>" + D[selStu].name + tick(D[selStu]) + "</b>";
   }
   return (
     '<select id="ss" aria-label="Chọn học sinh">' +
@@ -107,6 +107,7 @@ const V = {
         return (
           "<tr><td>" +
           st.name +
+          tick(st) +
           "</td>" +
           [0, 1, 2]
             .map(
@@ -153,6 +154,7 @@ const V = {
         (st) =>
           '<div class="rank"><span style="width:170px;flex:none">' +
           st.name +
+          tick(st) +
           '</span><div class="hm">' +
           st.ab
             .map(
@@ -193,6 +195,7 @@ const V = {
             x.r.score +
             "</div><div><b>" +
             x.s.name +
+            tick(x.s) +
             '</b> <span class="tag ' +
             c +
             '">' +
@@ -218,26 +221,34 @@ const V = {
   rank() {
     const l = D.map((s) => ({
         s,
-        x:
-          s.xp + Math.round(gpa(s) * 20) - absN(s) * 10 + badges(s).length * 30,
-      })).sort((a, b) => b.x - a.x),
-      m = l[0].x;
+        x: s.xp + Math.round(gpa(s) * 20) - absN(s) * 10 + badges(s).length * 30,
+      })).sort((a, b) => b.x - a.x);
+    if (!l.length)
+      return '<h2>Bảng thi đua</h2><div class="card mut">Chưa có học sinh trong lớp.</div>';
+    const m = l[0].x || 1,
+      ini = (n) => n.trim().split(" ").pop().charAt(0).toUpperCase(),
+      crown =
+        '<svg class="crown" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 20L0 5l8 7 8-11 8 11 8-7-2 15z" fill="#ffc53d"/><circle cx="16" cy="3" r="2" fill="#fff4c2"/></svg>',
+      pod = [1, 0, 2]
+        .filter((i) => l[i])
+        .map((i) => {
+          const o = l[i], k = i + 1;
+          return (
+            '<div class="pod p' + k + '"><div class="av">' + (k == 1 ? crown : "") + ini(o.s.name) + '</div><div class="pn">' +
+            o.s.name + tick(o.s) + '</div><div class="ps"><b>' + o.x + '</b> điểm thi đua</div><div class="pb">' + k + "</div></div>"
+          );
+        })
+        .join("");
     return (
-      '<h2>Bảng thi đua</h2><p class="mut">Điểm thi đua = điểm tích lũy + học lực + huy hiệu − vắng không phép. Học sinh nhận huy hiệu khi tiến bộ hoặc chuyên cần, không chỉ khi điểm cao.</p><div class="card">' +
+      '<h2>Bảng thi đua</h2><p class="mut">Điểm thi đua = điểm tích lũy + học lực + huy hiệu − vắng không phép. Học sinh nhận huy hiệu khi tiến bộ hoặc chuyên cần, không chỉ khi điểm cao.</p>' +
+      '<div class="podium">' + pod + "</div>" + tickLegend() +
+      '<div class="card" style="margin-top:12px">' +
       l
         .map(
           (o, i) =>
-            '<div class="rank"><span class="p">' +
-            (i + 1) +
-            '</span><div style="flex:1"><b>' +
-            o.s.name +
-            '</b><div class="mut">' +
-            (badges(o.s).join(" · ") || "Chưa có huy hiệu") +
-            '</div><div class="bar"><i style="width:' +
-            (o.x / m) * 100 +
-            '%;background:var(--y)"></i></div></div><b>' +
-            o.x +
-            "</b></div>",
+            '<div class="rank"><span class="p">' + (i + 1) + '</span><div style="flex:1"><b>' + o.s.name + tick(o.s) +
+            '</b><div class="mut">' + (badges(o.s).join(" · ") || "Chưa có huy hiệu") +
+            '</div><div class="bar"><i style="width:' + (Math.max(o.x, 0) / m) * 100 + '%;background:linear-gradient(90deg,var(--g),var(--g2))"></i></div></div><b>' + o.x + "</b></div>",
         )
         .join("") +
       "</div>"

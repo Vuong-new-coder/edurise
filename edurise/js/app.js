@@ -15,7 +15,7 @@ V.sub = SUBS[0];
 function render() {
   paintBrand();
   document.getElementById("roles").innerHTML =
-    '<select id="rs" aria-label="Chọn vai trò" style="background:#1f1250;color:#fff;border-color:#6b55c4">' +
+    '<select id="rs" aria-label="Chọn vai trò" style="background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.45)">' +
     Object.keys(R)
       .map(
         (r) =>

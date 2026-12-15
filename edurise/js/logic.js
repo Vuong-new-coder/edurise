@@ -138,3 +138,49 @@ function digest(st) {
     " khoảng 20 phút mỗi tối."
   );
 }
+
+/* ---------- Tick xác nhận: Chăm chỉ (xanh lá), Giỏi và chăm chỉ (xanh dương), Xuất sắc (vàng) ----------
+   Hệ thống chưa có phần làm bài tập riêng, nên tạm tính từ dữ liệu có sẵn:
+   - "Làm bài" = số đầu điểm giáo viên đã nhập (điểm thường xuyên, giữa kỳ, cuối kỳ của các môn)
+   - "Chính xác" = điểm trung bình
+   - "Chăm" = số buổi vắng không phép */
+const TICK = { doneMin: 15, absMax: 2, goodAvg: 7.0, goldDone: 18, goldAvg: 8.0, goldAbs: 1 };
+function work(st) {
+  let n = 0;
+  SUBS.forEach((s) => {
+    const x = st.sc[s];
+    x.tx.forEach((v) => { if (num(v) !== null) n++; });
+    if (num(x.gk) !== null) n++;
+    if (num(x.ck) !== null) n++;
+  });
+  return n;
+}
+// 0: chưa có tick, 1: xanh lá, 2: xanh dương, 3: vàng
+function tickLevel(st) {
+  const w = work(st), g = gpa(st), a = absN(st);
+  if (w >= TICK.goldDone && g >= TICK.goldAvg && a <= TICK.goldAbs) return 3;
+  if (w >= TICK.doneMin && g >= TICK.goodAvg && a <= TICK.absMax) return 2;
+  if (w >= TICK.doneMin && a <= TICK.absMax) return 1;
+  return 0;
+}
+const TICKS = [
+  null,
+  { t: "Học sinh chăm chỉ", d: "Đi học đều (vắng không phép từ " + TICK.absMax + " buổi trở xuống) và đã có từ " + TICK.doneMin + " đầu điểm." },
+  { t: "Học sinh giỏi, chăm chỉ", d: "Chăm chỉ và điểm trung bình từ " + TICK.goodAvg + " trở lên." },
+  { t: "Học sinh xuất sắc", d: "Làm nhiều bài (từ " + TICK.goldDone + " đầu điểm), điểm trung bình từ " + TICK.goldAvg + " trở lên, vắng không phép tối đa " + TICK.goldAbs + " buổi." },
+];
+const BADGE_PATH = (() => {
+  let d = "";
+  for (let i = 0; i < 16; i++) {
+    const r = i % 2 ? 9.6 : 11, a = (Math.PI * 2 * i) / 16 - Math.PI / 2;
+    d += (i ? "L" : "M") + (12 + r * Math.cos(a)).toFixed(2) + " " + (12 + r * Math.sin(a)).toFixed(2);
+  }
+  return d + "Z";
+})();
+const tickSvg = (l) =>
+  '<svg class="tick t' + l + '" viewBox="0 0 24 24" role="img" aria-label="' + TICKS[l].t + '"><title>' + TICKS[l].t + ": " + TICKS[l].d +
+  '</title><path d="' + BADGE_PATH + '" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const tick = (st) => { const l = tickLevel(st); return l ? tickSvg(l) : ""; };
+const tickLegend = () =>
+  '<div class="card legend"><b>Tick xác nhận</b>' +
+  [1, 2, 3].map((l) => '<div class="lg">' + tickSvg(l) + "<span><b>" + TICKS[l].t + "</b><br><span class=\"mut\">" + TICKS[l].d + "</span></span></div>").join("") + "</div>";

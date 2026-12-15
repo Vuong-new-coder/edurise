@@ -16,6 +16,12 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap"
     />
     <link rel="stylesheet" href="css/style.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("edurise_theme");
+        document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <header>
@@ -35,6 +41,7 @@
     <script src="js/classroom.js"></script>
     <script src="js/campus.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/fx.js"></script>
     <script src="js/auth.js"></script>
   </body>
 </html>
