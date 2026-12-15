@@ -20,7 +20,22 @@ const pad2 = (n) => String(n).padStart(2, "0");
 const clean = (s) => String(s).replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim();
 const opt = (a, sel) =>
   a.map((x) => "<option" + (x == sel ? " selected" : "") + ">" + x + "</option>").join("");
-const quote = (u) => "\\'" + u + "\\'";
+// Ngày sinh: 3 ô chọn ngày / tháng / năm, luôn hiển thị theo thứ tự dd/mm/yyyy (ô nhập ngày của trình duyệt phụ thuộc cài đặt ngôn ngữ nên không dùng)
+const dobSel = () => {
+  const mk = (id, ph, a) =>
+      '<select id="' + id + '" aria-label="' + ph + ' sinh" style="width:100%"><option value="">' + ph + "</option>" + a.map((x) => '<option value="' + x + '">' + x + "</option>").join("") + "</select>",
+    yr = new Date().getFullYear(),
+    ys = Array.from({ length: yr - 9 - 2005 + 1 }, (_, i) => yr - 9 - i);
+  return mk("rdd", "Ngày", Array.from({ length: 31 }, (_, i) => i + 1)) + mk("rdm", "Tháng", Array.from({ length: 12 }, (_, i) => i + 1)) + mk("rdy", "Năm", ys);
+};
+const dobVal = () => {
+  const v = (id) => +document.getElementById(id).value,
+    dd = v("rdd"), mm = v("rdm"), yy = v("rdy");
+  if (!dd || !mm || !yy) return "";
+  const t = new Date(yy, mm - 1, dd);
+  return t.getFullYear() == yy && t.getMonth() == mm - 1 && t.getDate() == dd ? yy + "-" + pad2(mm) + "-" + pad2(dd) : "";
+};
+const quote = (u) => "'" + u + "'"; // tên đăng nhập chỉ gồm a-z, 0-9, . _ - nên đặt trong dấu nháy đơn là an toàn
 const STUDENT_ROLES = ["Học sinh", "Phụ huynh"];
 const isStaffRole = (r) => !STUDENT_ROLES.includes(r);
 
@@ -210,7 +225,7 @@ function regScreen(done) {
         "</b>. Giáo viên chủ nhiệm sẽ duyệt tài khoản. Sau khi được duyệt, em đăng nhập bằng tên đăng nhập và mật khẩu vừa tạo. Phụ huynh dùng tên đăng nhập <b>ph-" + done +
         '</b> với cùng mật khẩu đó.</p></div><button class="btn" style="width:100%" onclick="regBack()">Về màn hình đăng nhập</button>'
       : '<label>Họ và tên<input id="rn" autocomplete="name"></label><label>Lớp<select id="rc">' + opt(CLASSES.map((c) => c[0]), CFG.home) + "</select></label>" +
-        '<label>Ngày sinh<input id="rd" type="date"></label>' +
+        '<label>Ngày sinh (ngày / tháng / năm)<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px">' + dobSel() + "</div></label>" +
         '<label>Tên đăng nhập<input id="ru" autocapitalize="none" spellcheck="false" placeholder="viết thường, không dấu"></label>' +
         '<label>Mật khẩu<input id="r1" type="password" autocomplete="new-password" placeholder="Từ 6 ký tự"></label>' +
         '<label>Nhập lại mật khẩu<input id="r2" type="password" autocomplete="new-password"></label>' +
@@ -223,11 +238,11 @@ window.regBack = () => { regMode = false; render(); };
 window.doReg = async () => {
   const g = (id) => document.getElementById(id).value.trim(),
     e = document.getElementById("rerr"),
-    n = clean(g("rn")), c = g("rc"), d = g("rd"),
+    n = clean(g("rn")), c = g("rc"), d = dobVal(),
     u = g("ru").toLowerCase(),
     p = document.getElementById("r1").value;
   if (n.length < 5 || n.split(" ").length < 2) return (e.textContent = "Nhập đầy đủ họ và tên");
-  if (!d || d > new Date().toISOString().slice(0, 10) || d < "2005-01-01") return (e.textContent = "Ngày sinh chưa hợp lệ");
+  if (!d || d > new Date().toISOString().slice(0, 10) || d < "2005-01-01") return (e.textContent = "Chọn đầy đủ ngày, tháng, năm sinh hợp lệ");
   if (!/^[a-z0-9._-]{3,20}$/.test(u) || u.indexOf("ph-") == 0)
     return (e.textContent = "Tên đăng nhập gồm 3 đến 20 ký tự: chữ thường không dấu, số, dấu . _ -");
   if (p.length < 6) return (e.textContent = "Mật khẩu cần từ 6 ký tự");
