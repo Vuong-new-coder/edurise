@@ -305,6 +305,25 @@ window.changePw = async () => {
   toast("Đã đổi mật khẩu");
 };
 
+// ---------- Ô chọn nhiều (môn dạy, lớp dạy): có mũi tên như ô chọn lớp, bấm để mở danh sách rồi tích chọn ----------
+const msHtml = (id, items, ph) =>
+  '<details class="ms" id="' + id + '" data-ph="' + ph + '"><summary><span class="mt">' + ph + '</span></summary><div class="msp">' +
+  items.map((x) => '<label><input type="checkbox" value="' + x + '"><span>' + x + "</span></label>").join("") + "</div></details>";
+const msVal = (id) => Array.from(document.querySelectorAll("#" + id + " input:checked")).map((i) => i.value);
+document.addEventListener("change", (e) => {
+  const d = e.target.closest && e.target.closest(".ms");
+  if (!d) return;
+  const v = msVal(d.id), t = d.querySelector(".mt");
+  t.textContent = v.length ? v.join(", ") : d.dataset.ph;
+  t.classList.toggle("on", v.length > 0);
+});
+document.addEventListener("click", (e) => {
+  document.querySelectorAll(".ms[open]").forEach((d) => { if (!d.contains(e.target)) d.removeAttribute("open"); });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key == "Escape") document.querySelectorAll(".ms[open]").forEach((d) => d.removeAttribute("open"));
+});
+
 // ---------- Quản lý tài khoản ----------
 V.ucl = CFG.home;
 const isAdm = () => role == "Quản trị viên (Admin)";
@@ -320,11 +339,11 @@ V.users = () => {
   const stuRows = PUPILS().filter((s) => s.c == V.ucl);
   const staffPart = isAll(role)
     ? '<h2>Tài khoản giáo viên và lãnh đạo</h2><p class="mut">Giáo viên không tự đăng ký. Tài khoản do ' + (isAdm() ? "Admin" : "Hiệu trưởng, Hiệu phó hoặc Admin") + " tạo.</p>" +
-      '<div class="card"><b>Tạo tài khoản mới</b><div class="grid" style="margin-top:8px"><label>Họ và tên<input id="an"></label><label>Tên đăng nhập<input id="au" placeholder="viết thường, không dấu" autocapitalize="none"></label>' +
+      '<div class="card"><b>Tạo tài khoản mới</b><div class="grid" style="margin-top:8px;align-items:start"><label>Họ và tên<input id="an"></label><label>Tên đăng nhập<input id="au" placeholder="viết thường, không dấu" autocapitalize="none"></label>' +
       '<label>Mật khẩu ban đầu<input id="ap" value="' + DEFPW + '"></label><label>Vai trò<select id="ar">' +
       opt(isAdm() ? ["Hiệu trưởng", "Hiệu phó", "GV chủ nhiệm", "GV bộ môn"] : ["GV chủ nhiệm", "GV bộ môn"]) + "</select></label>" +
-      '<label>Lớp chủ nhiệm (chỉ GVCN)<select id="ac">' + opt(cl) + '</select></label><label>Môn dạy (GV bộ môn bắt buộc, GV chủ nhiệm có thể bỏ trống)<select id="as" multiple size="5">' + opt(SUBS) + "</select></label>" +
-      '<label>Các lớp dạy (nếu có dạy môn)<select id="acs" multiple size="4">' + opt(cl) + "</select></label></div>" +
+      '<label>Lớp chủ nhiệm (chỉ GVCN)<select id="ac">' + opt(cl) + '</select></label><div class="fld"><span>Môn dạy (GV bộ môn bắt buộc)</span>' + msHtml("as", SUBS, "Không dạy môn nào") + "</div>" +
+      '<div class="fld"><span>Các lớp dạy (nếu có dạy môn)</span>' + msHtml("acs", cl, "Chưa chọn lớp") + "</div></div>" +
       '<div class="row" style="margin-top:8px"><button class="btn" id="ab" onclick="addStaff()">Tạo tài khoản</button><span id="aerr" class="lerr" role="alert"></span></div></div>' +
       '<div class="card wrap" style="margin-top:12px"><table><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Phụ trách</th><th>Trạng thái</th><th></th></tr>' +
       STAFF().map((a) => "<tr><td>" + a.n + "</td><td>" + a.u + "</td><td>" + a.r + "</td><td>" + (a.r == "GV chủ nhiệm" ? "Chủ nhiệm " + a.c + (a.sub ? " · dạy " + a.sub + " ở " + (a.cs || []).join(", ") : " · không dạy môn") : a.r == "GV bộ môn" ? a.sub + ": " + (a.cs || []).join(", ") : "–") +
@@ -364,8 +383,8 @@ window.addStaff = async () => {
   if (!n) return (e.textContent = "Nhập họ và tên");
   if (!/^[a-z0-9._-]{3,20}$/.test(u) || u.indexOf("ph-") == 0) return (e.textContent = "Tên đăng nhập gồm 3 đến 20 ký tự: chữ thường không dấu, số, dấu . _ -");
   if (p.length < 6) return (e.textContent = "Mật khẩu cần từ 6 ký tự");
-  const subs = ["GV chủ nhiệm", "GV bộ môn"].includes(r) ? Array.from(g("as").selectedOptions).map((o) => o.value) : [];
-  let cs = Array.from(g("acs").selectedOptions).map((o) => o.value);
+  const subs = ["GV chủ nhiệm", "GV bộ môn"].includes(r) ? msVal("as") : [];
+  let cs = msVal("acs");
   if (r == "GV bộ môn" && !subs.length) return (e.textContent = "Giáo viên bộ môn cần chọn ít nhất một môn dạy");
   if (subs.length && !cs.length) {
     if (r == "GV bộ môn") return (e.textContent = "Chọn ít nhất một lớp mà giáo viên dạy");
