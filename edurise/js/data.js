@@ -1,5 +1,5 @@
 /* Dữ liệu mẫu: 18 lớp (9A1 đến 9I1, 8A1 đến 8I1), mỗi lớp 12 học sinh chia thành 4 tổ */
-const SUBS = ["Toán", "Ngữ văn", "Tiếng Anh", "KHTN", "Lịch sử và Địa lí"];
+const SUBS = ["Toán", "Ngữ văn", "Tiếng Anh", "KHTN", "Lịch sử và Địa lí", "Tin học"];
 const DAYS = 20;
 // [tên lớp, giáo viên chủ nhiệm]
 const CLASSES = [
@@ -12,15 +12,6 @@ const CLASSES = [
   ["9G1", "NoData"],
   ["9H1", "NoData"],
   ["9I1", "NoData"],
-  ["8A1", "NoData"],
-  ["8B1", "NoData"],
-  ["8C1", "NoData"],
-  ["8D1", "NoData"],
-  ["8E1", "NoData"],
-  ["8F1", "NoData"],
-  ["8G1", "NoData"],
-  ["8H1", "NoData"],
-  ["8I1", "NoData"],
 ];
 const HO = [
   "Nguyễn",
