@@ -907,3 +907,9 @@ a {
   padding: 0;
   accent-color: var(--g);
 }
+
+/* Thẻ đang mở danh sách thả xuống phải nổi lên trên các thẻ bên dưới */
+.card:has(.ms[open]) {
+  position: relative;
+  z-index: 30;
+}
