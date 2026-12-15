@@ -106,8 +106,9 @@ function digest(st) {
   const g = gpa(st),
     r = rank(g)[0],
     t = trend(st),
-    best = SUBS.slice().sort((x, y) => avgSub(st, y) - avgSub(st, x))[0],
-    w = SUBS.slice().sort((x, y) => avgSub(st, x) - avgSub(st, y))[0];
+    have = SUBS.filter((s) => avgSub(st, s) !== null), // chỉ xét môn đã có điểm
+    best = have.slice().sort((x, y) => avgSub(st, y) - avgSub(st, x))[0],
+    w = have.slice().sort((x, y) => avgSub(st, x) - avgSub(st, y))[0];
   return (
     "Kính gửi phụ huynh em " +
     st.name +
@@ -121,15 +122,10 @@ function digest(st) {
       : t < -0.3
         ? "Điểm có xu hướng giảm so với đầu kỳ. "
         : "Kết quả khá ổn định. ") +
-    "Môn nổi bật là " +
-    best +
-    " (" +
-    avgSub(st, best).toFixed(1) +
-    "); môn cần hỗ trợ thêm là " +
-    w +
-    " (" +
-    avgSub(st, w).toFixed(1) +
-    "). Em vắng " +
+    (best == w
+      ? "Hiện em mới có điểm môn " + best + " (" + avgSub(st, best).toFixed(1) + "). "
+      : "Môn nổi bật là " + best + " (" + avgSub(st, best).toFixed(1) + "); môn cần hỗ trợ thêm là " + w + " (" + avgSub(st, w).toFixed(1) + "). ") +
+    "Em vắng " +
     absN(st) +
     " buổi không phép và " +
     exN(st) +
@@ -144,7 +140,8 @@ function digest(st) {
    - "Làm bài" = số đầu điểm giáo viên đã nhập (điểm thường xuyên, giữa kỳ, cuối kỳ của các môn)
    - "Chính xác" = điểm trung bình
    - "Chăm" = số buổi vắng không phép */
-const TICK = { doneMin: 15, absMax: 2, goodAvg: 7.0, goldDone: 18, goldAvg: 8.0, goldAbs: 1 };
+// Ngưỡng cho tick. Cả học kỳ mỗi em có tối đa 25 đầu điểm (5 môn x 5 cột), muốn tick khó hơn thì tăng doneMin và goldDone.
+const TICK = { doneMin: 8, absMax: 2, goodAvg: 7.0, goldDone: 15, goldAvg: 8.0, goldAbs: 1 };
 function work(st) {
   let n = 0;
   SUBS.forEach((s) => {

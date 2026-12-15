@@ -4,12 +4,16 @@ let role = "GV chủ nhiệm",
   selStu = 0;
 const R = {
   "Quản trị viên (Admin)": {
-    e: "",
-    d: "Quản lý tài khoản, phân quyền và nhật ký hệ thống. Không sửa điểm.",
+    e: "ga",
+    d: "Quyền cao nhất: quản lý tài khoản, phân quyền, nhật ký; xem và sửa điểm, điểm danh của mọi lớp; cảnh báo sớm và bản tin phụ huynh.",
     t: [
       ["users", "Tài khoản"],
       ["perm", "Phân quyền"],
       ["school", "Toàn trường"],
+      ["grades", "Sổ điểm"],
+      ["att", "Điểm danh"],
+      ["risk", "Cảnh báo sớm"],
+      ["par", "Bản tin PH"],
       ["log", "Nhật ký"],
     ],
   },

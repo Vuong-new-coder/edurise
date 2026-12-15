@@ -425,7 +425,7 @@ window.setTeach = async (u) => {
 
 // Quyền nhập điểm: chỉ môn mình dạy, ở lớp mình dạy
 window.canGrade = () =>
-  !!U && ["GV chủ nhiệm", "GV bộ môn"].includes(U.r) && (U.subs || []).includes(V.sub) && (U.cs || []).includes(CFG.cls);
+  !!U && (U.r == "Quản trị viên (Admin)" || (["GV chủ nhiệm", "GV bộ môn"].includes(U.r) && (U.subs || []).includes(V.sub) && (U.cs || []).includes(CFG.cls)));
 const gradesBase = V.grades;
 V.grades = function () {
   let n = "";
