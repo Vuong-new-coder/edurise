@@ -75,6 +75,20 @@
     '.er-list li[aria-selected=true]::after{content:"\\2713";font-weight:800}',
     "@keyframes erpop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}",
     ".grid label input,.loginbox label input{border-radius:12px;min-height:42px;padding:9px 12px}",
+    ".grid label input[type=checkbox],.grid label input[type=radio],.er-ms input[type=checkbox]{width:18px!important;height:18px;min-height:0!important;padding:0!important;margin:0;flex:none;accent-color:var(--g)}",
+    ".er-ms{position:relative}",
+    ".er-ms-t{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-bottom:4px}",
+    ".er-ms>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;font-size:15px;transition:border-color .2s,box-shadow .2s}",
+    ".er-ms>summary::-webkit-details-marker{display:none}",
+    '.er-ms>summary::marker{content:""}',
+    ".er-ms>summary:hover{border-color:var(--g)}",
+    '.er-ms>summary::after{content:"";flex:none;width:8px;height:8px;margin:-3px 3px 0 0;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}',
+    ".er-ms[open]>summary{border-color:var(--g);box-shadow:0 0 0 3px rgba(37,99,235,.18)}",
+    ".er-ms[open]>summary::after{transform:rotate(-135deg);margin-top:3px}",
+    ".er-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(8,20,60,.28);padding:6px;max-height:260px;overflow-y:auto;animation:erpop .16s ease-out both}",
+    ".er-panel>*,.er-panel label{display:flex!important;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--ink)!important;font-size:15px!important;margin:0}",
+    ".er-panel>*:hover{background:var(--ok)}",
+    ".er-panel label:has(input:checked){font-weight:700;color:var(--g)!important}",
   ].join("\n");
   document.head.appendChild(css);
 
@@ -173,9 +187,35 @@
       if (e.key == "ArrowDown" || e.key == "ArrowUp") { e.preventDefault(); open(); }
     };
   }
+  // Ô chọn nhiều (thẻ details có ô tích): đóng gói phần danh sách thành bảng thả xuống bo tròn
+  function enhanceMs(d) {
+    if (d.dataset.erms || !d.querySelector("input[type=checkbox]") || !d.querySelector(":scope > summary")) return;
+    d.dataset.erms = "1";
+    d.classList.add("er-ms");
+    var panel = document.createElement("div");
+    panel.className = "er-panel";
+    Array.prototype.slice.call(d.childNodes).forEach(function (n) {
+      if (n.nodeName !== "SUMMARY") panel.appendChild(n);
+    });
+    d.appendChild(panel);
+    var t = d.previousElementSibling;
+    if (t && !t.matches("details,select,input,button,.er-dd") && !t.querySelector("input,select,details,button")) t.classList.add("er-ms-t");
+  }
+  document.addEventListener("pointerdown", function (e) {
+    document.querySelectorAll("details.er-ms[open]").forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute("open"); });
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key != "Escape") return;
+    document.querySelectorAll("details.er-ms[open]").forEach(function (d) {
+      d.removeAttribute("open");
+      var sm = d.querySelector("summary");
+      if (sm) sm.focus();
+    });
+  });
   function enhanceAll(root) {
     if (openDd && !document.body.contains(openDd.btn)) closeDd();
     root.querySelectorAll("select").forEach(enhance);
+    root.querySelectorAll("details").forEach(enhanceMs);
   }
   document.addEventListener("pointerdown", function (e) {
     if (openDd && !openDd.list.contains(e.target) && !openDd.btn.contains(e.target)) closeDd();
