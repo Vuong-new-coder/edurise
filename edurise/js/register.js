@@ -67,6 +67,7 @@ function regScreen(done) {
         opt(cl, CFG.home) +
         "</select></label>" +
         '<label>Ngày sinh<input id="rd" type="date"></label>' +
+        '<label>Số điện thoại phụ huynh<input id="rp" type="tel" inputmode="numeric" autocomplete="tel"></label>' +
         '<label>Tên đăng nhập<input id="ru" autocapitalize="none" spellcheck="false" placeholder="viết thường, không dấu"></label>' +
         '<label>Mật khẩu<input id="r1" type="password" autocomplete="new-password" placeholder="Từ 6 ký tự"></label>' +
         '<label>Nhập lại mật khẩu<input id="r2" type="password" autocomplete="new-password"></label>' +
@@ -88,12 +89,15 @@ window.doReg = () => {
   const n = esc(g("rn").replace(/\s+/g, " ")),
     c = g("rc"),
     d = g("rd"),
+    ph = g("rp").replace(/[\s.]/g, ""),
     u = g("ru").toLowerCase(),
     p = document.getElementById("r1").value;
   if (n.length < 5 || n.split(" ").length < 2)
     return (e.textContent = "Nhập đầy đủ họ và tên");
   if (!d || d > new Date().toISOString().slice(0, 10) || d < "2005-01-01")
     return (e.textContent = "Ngày sinh chưa hợp lệ");
+  if (!/^0\d{9}$/.test(ph))
+    return (e.textContent = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0");
   if (!/^[a-z0-9._-]{3,20}$/.test(u))
     return (e.textContent =
       "Tên đăng nhập gồm 3 đến 20 ký tự: chữ thường không dấu, số, dấu . _ -");
@@ -108,7 +112,7 @@ window.doReg = () => {
     )
   )
     return (e.textContent = "Học sinh này đã đăng ký rồi");
-  REG.push({ u, n, c, d, st: "pending", t: Date.now() });
+  REG.push({ u, n, c, d, ph, st: "pending", t: Date.now() });
   PWS[u] = hp(u, p);
   saveReg();
   saveAcc();
@@ -130,7 +134,7 @@ V.reg = () => {
     np +
     " đăng ký đang chờ duyệt. Khi duyệt, học sinh được thêm vào danh sách lớp.</p>" +
     (L.length
-      ? '<div class="card wrap"><table><tr><th>Họ tên</th><th>Lớp</th><th>Ngày sinh</th><th>Tên đăng nhập</th><th>Trạng thái</th><th></th></tr>' +
+      ? '<div class="card wrap"><table><tr><th>Họ tên</th><th>Lớp</th><th>Ngày sinh</th><th>SĐT phụ huynh</th><th>Tên đăng nhập</th><th>Trạng thái</th><th></th></tr>' +
         L.map(
           (r) =>
             "<tr><td>" +
@@ -139,6 +143,8 @@ V.reg = () => {
             r.c +
             "</td><td>" +
             r.d.split("-").reverse().join("/") +
+            "</td><td>" +
+            r.ph +
             "</td><td>" +
             r.u +
             '</td><td><span class="tag ' +
