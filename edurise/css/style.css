@@ -670,8 +670,8 @@ td input {
   position: fixed;
   right: calc(14px + env(safe-area-inset-right, 0px));
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  width: 46px;
-  height: 46px;
+  width: 55px;
+  height: 55px;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--card);
@@ -689,8 +689,8 @@ td input {
   transform: rotate(18deg) scale(1.08);
 }
 #theme svg {
-  width: 22px;
-  height: 22px;
+  width: 27px;
+  height: 27px;
   grid-area: 1/1;
   transition:
     transform 0.4s,
