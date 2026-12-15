@@ -85,10 +85,17 @@
     '.er-ms>summary::after{content:"";flex:none;width:8px;height:8px;margin:-3px 3px 0 0;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}',
     ".er-ms[open]>summary{border-color:var(--g);box-shadow:0 0 0 3px rgba(37,99,235,.18)}",
     ".er-ms[open]>summary::after{transform:rotate(-135deg);margin-top:3px}",
-    ".er-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(8,20,60,.28);padding:6px;max-height:260px;overflow-y:auto;animation:erpop .16s ease-out both}",
-    ".er-panel>*,.er-panel label{display:flex!important;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--ink)!important;font-size:15px!important;margin:0}",
-    ".er-panel>*:hover{background:var(--ok)}",
+    ".er-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:80;display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(8,20,60,.28);padding:6px;max-height:260px;overflow-x:hidden;overflow-y:auto;animation:erpop .16s ease-out both}",
+    ".er-panel>*:not(label){display:flex!important;flex-direction:column;gap:2px;padding:0!important;margin:0;background:none!important}",
+    ".er-panel label{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--ink)!important;font-size:15px!important;margin:0;width:100%}",
+    ".er-panel label:hover{background:var(--ok)}",
     ".er-panel label:has(input:checked){font-weight:700;color:var(--g)!important}",
+    ".er-panel input[type=checkbox]{appearance:none;-webkit-appearance:none;display:grid;place-content:center;width:18px!important;height:18px!important;flex:none;border:2px solid var(--mut);border-radius:6px;background:transparent!important;cursor:pointer;transition:background-color .15s,border-color .15s}",
+    ".er-panel input[type=checkbox]:checked{background:var(--g)!important;border-color:var(--g)}",
+    '.er-panel input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}',
+    ":root[data-theme=dark] .er-panel,:root[data-theme=dark] .er-list{color-scheme:dark}",
+    ".er-panel,.er-list{scrollbar-width:thin}",
+    "#app>*,.grid>.card,.rank,.risk,.pod{animation-fill-mode:backwards!important}",
   ].join("\n");
   document.head.appendChild(css);
 
