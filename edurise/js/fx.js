@@ -95,6 +95,16 @@
     '.er-panel input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}',
     ":root[data-theme=dark] .er-panel,:root[data-theme=dark] .er-list{color-scheme:dark}",
     ".er-panel,.er-list{scrollbar-width:thin}",
+    "details.ms>summary{min-height:42px;padding:9px 12px;border-radius:12px;font-size:15px;transition:border-color .2s,box-shadow .2s,background-color .3s}",
+    "details.ms>summary:hover{border-color:var(--g)}",
+    "details.ms .mt{font-size:15px}",
+    "details.ms .msp{display:flex;flex-direction:column;gap:2px;z-index:80;padding:6px;border-radius:14px;overflow-x:hidden;box-shadow:0 14px 36px rgba(8,20,60,.28);animation:erpop .16s ease-out both;scrollbar-width:thin}",
+    "details.ms .msp label{width:100%;padding:9px 12px;border-radius:9px;font-size:15px;margin:0}",
+    "details.ms .msp label:has(input:checked){font-weight:700;color:var(--g)}",
+    ":root[data-theme=dark] details.ms .msp{color-scheme:dark}",
+    ".ms .msp input[type=checkbox]{appearance:none;-webkit-appearance:none;display:grid;place-content:center;width:18px!important;height:18px!important;flex:none;border:2px solid var(--mut);border-radius:6px;background:transparent!important;cursor:pointer;transition:background-color .15s,border-color .15s}",
+    ".ms .msp input[type=checkbox]:checked{background:var(--g)!important;border-color:var(--g)}",
+    '.ms .msp input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}',
     "#app>*,.grid>.card,.rank,.risk,.pod{animation-fill-mode:backwards!important}",
     ".rank:has(>.hm){flex-wrap:wrap;row-gap:8px}",
     ".rank:has(>.hm)>span:first-child{order:1;flex:1 1 0!important;width:auto!important;min-width:0;display:flex;align-items:center;font-weight:600}",
@@ -206,6 +216,7 @@
   }
   // Ô chọn nhiều (thẻ details có ô tích): đóng gói phần danh sách thành bảng thả xuống bo tròn
   function enhanceMs(d) {
+    if (d.classList.contains("ms") || d.querySelector(".msp")) return; // ô chọn nhiều có sẵn (auth.js): chỉ chỉnh giao diện bằng CSS bên dưới
     if (d.dataset.erms || !d.querySelector("input[type=checkbox]") || !d.querySelector(":scope > summary")) return;
     d.dataset.erms = "1";
     d.classList.add("er-ms");
