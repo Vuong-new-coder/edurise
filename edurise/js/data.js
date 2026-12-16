@@ -12,15 +12,6 @@ const CLASSES = [
   ["9G1", "NoData"],
   ["9H1", "NoData"],
   ["9I1", "NoData"],
-  ["8A1", "NoData"],
-  ["8B1", "NoData"],
-  ["8C1", "NoData"],
-  ["8D1", "NoData"],
-  ["8E1", "NoData"],
-  ["8F1", "NoData"],
-  ["8G1", "NoData"],
-  ["8H1", "NoData"],
-  ["8I1", "NoData"],
 ];
 const HO = [
   "Nguyễn",

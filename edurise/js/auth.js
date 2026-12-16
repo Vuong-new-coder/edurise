@@ -64,7 +64,8 @@ let PROF = [], // tất cả hồ sơ mà người đang đăng nhập được 
   U = null,
   fails = 0,
   until = 0,
-  regMode = false;
+  regMode = false,
+  landMode = true; // true: đang ở trang giới thiệu
 const toUser = (p) => ({
   u: p.username,
   n: (p.role == "Phụ huynh" ? "Phụ huynh em " : "") + p.name,
@@ -181,6 +182,8 @@ window.logout = async () => {
   U = null;
   PROF = [];
   STORE = {};
+  landMode = true;
+  regMode = false;
   render();
 };
 async function boot() {
@@ -204,7 +207,7 @@ function loginScreen() {
   document.body.classList.add("login");
   document.title = CFG.appA + CFG.appB + " – Đăng nhập";
   document.getElementById("app").innerHTML =
-    '<div class="loginbox card"><h1 class="lt">' + CFG.appA + "<i>" + CFG.appB + '</i></h1><div class="mut">' + CFG.school + "</div>" +
+    '<div class="loginbox card"><a href="#" class="lp-back" onclick="goLand();return false">Quay lại trang giới thiệu</a><h1 class="lt">' + CFG.appA + "<i>" + CFG.appB + '</i></h1><div class="mut">' + CFG.school + "</div>" +
     '<label>Tên đăng nhập<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"></label>' +
     '<label>Mật khẩu<input id="lp" type="password" autocomplete="current-password"></label>' +
     '<div id="lerr" class="lerr" role="alert"></div><button class="btn" id="lb" style="width:100%">Đăng nhập</button>' +
@@ -219,7 +222,7 @@ function regScreen(done) {
   document.body.classList.add("login");
   document.title = CFG.appA + CFG.appB + " – Đăng ký học sinh";
   document.getElementById("app").innerHTML =
-    '<div class="loginbox card"><h1 class="lt">' + CFG.appA + "<i>" + CFG.appB + '</i></h1><div class="mut">' + CFG.school + " · Đăng ký học sinh</div>" +
+    '<div class="loginbox card"><a href="#" class="lp-back" onclick="goLand();return false">Quay lại trang giới thiệu</a><h1 class="lt">' + CFG.appA + "<i>" + CFG.appB + '</i></h1><div class="mut">' + CFG.school + " · Đăng ký học sinh</div>" +
     (done
       ? '<div class="card" style="margin-top:12px"><b>Đã gửi đăng ký</b><p class="mut">Tên đăng nhập: <b>' + done +
         "</b>. Giáo viên chủ nhiệm sẽ duyệt tài khoản. Sau khi được duyệt, em đăng nhập bằng tên đăng nhập và mật khẩu vừa tạo. Phụ huynh dùng tên đăng nhập <b>ph-" + done +
@@ -233,8 +236,10 @@ function regScreen(done) {
         '<p class="mut" style="margin:12px 0 0">Đã có tài khoản? <a href="#" onclick="regBack();return false">Đăng nhập</a></p>') +
     "</div>";
 }
-window.regOpen = () => { regMode = true; render(); };
-window.regBack = () => { regMode = false; render(); };
+window.regOpen = () => { landMode = false; regMode = true; render(); window.scrollTo(0, 0); };
+window.regBack = () => { landMode = false; regMode = false; render(); };
+window.goLogin = () => { landMode = false; regMode = false; render(); window.scrollTo(0, 0); };
+window.goLand = () => { landMode = true; regMode = false; render(); window.scrollTo(0, 0); };
 window.doReg = async () => {
   const g = (id) => document.getElementById(id).value.trim(),
     e = document.getElementById("rerr"),
@@ -265,7 +270,8 @@ window.doReg = async () => {
 // ---------- Gắn vào hàm vẽ giao diện ----------
 const baseRender = render;
 render = function () {
-  if (!U) return regMode ? regScreen() : loginScreen();
+  document.body.classList.remove("land");
+  if (!U) return landMode ? landScreen() : regMode ? regScreen() : loginScreen();
   document.body.classList.remove("login");
   if (U.r == "GV bộ môn" && !U.subs.includes(V.sub)) V.sub = U.subs[0] || SUBS[0];
   baseRender();
