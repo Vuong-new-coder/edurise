@@ -1,5 +1,5 @@
 /* Danh sách lớp (9A1 đến 9I1). Muốn thêm lớp thì thêm vào CLASSES. Mỗi lớp chia thành 4 tổ. */
-const SUBS = ["Toán", "Ngữ văn", "Tiếng Anh", "KHTN", "Lịch sử và Địa lí"];
+const SUBS = ["Toán", "Ngữ văn", "Tiếng Anh", "KHTN", "Lịch sử và Địa lí", "Tin học", "GDCD"];
 const DAYS = 20;
 // [tên lớp, giáo viên chủ nhiệm]
 const CLASSES = [
