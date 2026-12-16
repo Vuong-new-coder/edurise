@@ -215,7 +215,7 @@ function digest(st) {
    - "Chính xác" = điểm trung bình
    - "Chăm" = số buổi vắng không phép */
 // Ngưỡng cho tick. Cả học kỳ mỗi em có tối đa 5 đầu điểm mỗi môn (số môn nhân 5), muốn tick khó hơn thì tăng doneMin và goldDone.
-const TICK = { doneMin: 10, absMax: 2, goodAvg: 7.0, goldDone: 15, goldAvg: 8.0, goldAbs: 1, topAvg: 9.0 };
+const TICK = { doneMin: 8, absMax: 2, goodAvg: 7.0, goldDone: 15, goldAvg: 8.0, goldAbs: 1, topAvg: 9.0 };
 function work(st) {
   let n = 0;
   SUBS.forEach((s) => {
@@ -251,16 +251,34 @@ const BADGE_PATH = (() => {
   return d + "Z";
 })();
 let tkSeq = 0;
+const calmMotion = () => typeof matchMedia == "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Tick có hào quang (aura): mức vàng có quầng sáng nhịp thở, mức đặc biệt thêm hai vòng sóng lan ra và màu cầu vồng xoay
 const tickSvg = (l) => {
-  let defs = "", fill = "currentColor";
+  const id = "tk" + ++tkSeq;
+  let defs = "", fill = "currentColor", aura = "";
+  if (l >= 3) {
+    const halo =
+      l == 4
+        ? '<stop offset="0" stop-color="#e879f9" stop-opacity=".8"/><stop offset=".55" stop-color="#8b5cf6" stop-opacity=".35"/><stop offset="1" stop-color="#22c3ee" stop-opacity="0"/>'
+        : '<stop offset="0" stop-color="currentColor" stop-opacity=".7"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>';
+    defs += '<radialGradient id="' + id + 'h">' + halo + "</radialGradient>";
+    aura += '<circle class="au au-h" cx="12" cy="12" r="15" fill="url(#' + id + 'h)"/>';
+    if (l == 4)
+      aura +=
+        '<circle class="au au-r" cx="12" cy="12" r="11" fill="none" stroke="#c084fc" stroke-width="1.2"/>' +
+        '<circle class="au au-r au-r2" cx="12" cy="12" r="11" fill="none" stroke="#22c3ee" stroke-width="1"/>';
+  }
   if (l == 4) {
-    const id = "tkg" + ++tkSeq; // mỗi biểu tượng một mã riêng để màu chuyển sắc luôn hiện
-    defs = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5ea8"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#22c3ee"/></linearGradient></defs>';
-    fill = "url(#" + id + ")";
+    defs +=
+      '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5ea8"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#22c3ee"/>' +
+      (calmMotion() ? "" : '<animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="5s" repeatCount="indefinite"/>') +
+      "</linearGradient>";
+    fill = "url(#" + id + "g)";
   }
   return (
-    '<svg class="tick t' + l + '" viewBox="0 0 24 24" role="img" aria-label="' + TICKS[l].t + '">' + defs + "<title>" + TICKS[l].t + ": " + TICKS[l].d +
-    '</title><path d="' + BADGE_PATH + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    '<svg class="tick t' + l + '" viewBox="0 0 24 24" role="img" aria-label="' + TICKS[l].t + '"><title>' + TICKS[l].t + ": " + TICKS[l].d + "</title>" +
+    (defs ? "<defs>" + defs + "</defs>" : "") + aura +
+    '<path d="' + BADGE_PATH + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   );
 };
 const tick = (st) => { const l = tickLevel(st); return l ? tickSvg(l) : ""; };
