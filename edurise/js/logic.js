@@ -215,7 +215,7 @@ function digest(st) {
    - "Chính xác" = điểm trung bình
    - "Chăm" = số buổi vắng không phép */
 // Ngưỡng cho tick. Cả học kỳ mỗi em có tối đa 5 đầu điểm mỗi môn (số môn nhân 5), muốn tick khó hơn thì tăng doneMin và goldDone.
-const TICK = { doneMin: 10, absMax: 2, goodAvg: 7.0, goldDone: 18, goldAvg: 8.0, goldAbs: 1, topAvg: 9.0 };
+const TICK = { doneMin: 10, absMax: 2, goodAvg: 7.0, goldDone: 15, goldAvg: 8.0, goldAbs: 1, topAvg: 9.0 };
 function work(st) {
   let n = 0;
   SUBS.forEach((s) => {
