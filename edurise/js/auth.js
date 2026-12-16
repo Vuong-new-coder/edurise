@@ -187,8 +187,15 @@ window.logout = async () => {
   render();
 };
 async function boot() {
-  const { data } = await sb.auth.getSession();
-  if (data.session && (await enter(data.session.user.id))) await sb.auth.signOut();
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data.session && (await enter(data.session.user.id))) await sb.auth.signOut();
+  } catch (e) {
+    // Lỗi khi khôi phục phiên đăng nhập: đăng xuất để về trang giới thiệu, không để màn hình trắng
+    console.error(e);
+    U = null;
+    try { await sb.auth.signOut(); } catch (e2) {}
+  }
   render();
 }
 
@@ -415,7 +422,7 @@ window.setTeach = async (u) => {
   if (bad) return toast("Không có môn: " + bad);
   let cls = [];
   if (subs.length) {
-    const c = prompt("Các lớp " + a.n + " dạy, cách nhau bằng dấu phẩy. Ví dụ: 8A1, 8A2", (a.cs || [a.c]).filter(Boolean).join(", "));
+    const c = prompt("Các lớp " + a.n + " dạy, cách nhau bằng dấu phẩy. Ví dụ: 9A1, 9B1", (a.cs || [a.c]).filter(Boolean).join(", "));
     if (c === null) return;
     cls = c.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean);
     const bc = cls.find((x) => !CLASSES.some((y) => y[0] == x));

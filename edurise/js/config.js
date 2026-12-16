@@ -5,8 +5,8 @@ const CFG = {
   school: "Trường THCS Trường Vinh 3",
   term: "HK1 2026–2027",
   demo: false, // hiện nút điền nhanh tài khoản demo ở màn hình đăng nhập (đặt false khi nộp chính thức)
-  home: "8A1", // lớp mặc định của giáo viên, học sinh, phụ huynh
-  cls: "8A1", // lớp đang xem (tự cập nhật)
+  home: "9A1", // lớp mặc định của giáo viên, học sinh, phụ huynh
+  cls: "9A1", // lớp đang xem (tự cập nhật)
   gvcn: "", // giáo viên chủ nhiệm lớp đang xem (tự cập nhật)
   // Email thật của bạn, dùng làm gốc cho email nội bộ của tài khoản (ví dụ "ten.ban@gmail.com"). Bắt buộc điền.
   mailBase: "HVCP012@gmail.com",

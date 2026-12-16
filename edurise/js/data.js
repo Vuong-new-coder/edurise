@@ -1,4 +1,4 @@
-/* Dữ liệu mẫu: 18 lớp (9A1 đến 9I1, 8A1 đến 8I1), mỗi lớp 12 học sinh chia thành 4 tổ */
+/* Danh sách lớp (9A1 đến 9I1). Muốn thêm lớp thì thêm vào CLASSES. Mỗi lớp chia thành 4 tổ. */
 const SUBS = ["Toán", "Ngữ văn", "Tiếng Anh", "KHTN", "Lịch sử và Địa lí"];
 const DAYS = 20;
 // [tên lớp, giáo viên chủ nhiệm]
@@ -117,7 +117,11 @@ let save = () => {
 };
 // Chuyển sang xem một lớp: D trỏ tới dữ liệu lớp đó
 function loadClass(c) {
-  const ci = CLASSES.findIndex((x) => x[0] == c);
+  let ci = CLASSES.findIndex((x) => x[0] == c);
+  if (ci < 0) {
+    ci = 0; // lớp không có trong danh sách (ví dụ đã bị xóa khỏi CLASSES): dùng lớp đầu tiên
+    c = CLASSES[0][0];
+  }
   if (!STORE[c]) STORE[c] = initClass(ci);
   D = STORE[c];
   CFG.cls = c;
