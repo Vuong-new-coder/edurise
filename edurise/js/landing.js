@@ -6,7 +6,7 @@ function landScreen() {
   document.title = CFG.appA + CFG.appB + " – Giới thiệu";
   const feats = [
     ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z", "Sổ điểm tự tính", "Nhập điểm, điểm trung bình môn tính ngay theo hệ số 1, 2, 3."],
-    ["M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11", "Điểm danh một chạm", "Có mặt, vắng có phép, vắng không phép cho 20 ngày gần nhất."],
+    ["M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11", "Điểm danh một chạm", "Có mặt, vắng có phép, vắng không phép. Xem và ghi theo từng tháng."],
     ["M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01", "Cảnh báo sớm", "Chấm nguy cơ từ điểm số, xu hướng điểm và chuyên cần, kèm việc nên làm."],
     ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "Bản tin cho phụ huynh", "Tóm tắt tình hình của con mỗi tuần, sao chép gửi được ngay."],
   ];

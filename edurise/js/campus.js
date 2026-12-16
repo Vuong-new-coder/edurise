@@ -151,7 +151,7 @@ V.school = () => {
       g,
       n: d.length,
       av: d.length ? d.reduce((a, s) => a + gpa(s), 0) / d.length : 0,
-      att: d.length ? 100 - (d.reduce((a, s) => a + absN(s), 0) / (d.length * DAYS)) * 100 : 100,
+      att: d.length ? attRate(d) : 100,
       rk: d.filter((s) => risk(s).score >= 50).length,
     };
   });
@@ -170,7 +170,7 @@ V.school = () => {
     '<div class="card"><div class="mut">Học sinh nguy cơ cao</div><div class="big" style="color:var(--r)">' +
     L.reduce((a, c) => a + c.rk, 0) +
     "</div></div></div>" +
-    '<div class="card wrap" style="margin-top:12px"><table><tr><th>Lớp</th><th>GVCN</th><th>Sĩ số</th><th>Điểm TB</th><th>Chuyên cần</th><th>Nguy cơ cao</th><th></th></tr>' +
+    '<div class="card wrap" style="margin-top:12px"><table><tr><th>Lớp</th><th>GVCN</th><th>Sĩ số</th><th>Điểm TB</th><th>Chuyên cần tháng này</th><th>Nguy cơ cao</th><th></th></tr>' +
     L.map(
       (c) =>
         "<tr><td><b>" +

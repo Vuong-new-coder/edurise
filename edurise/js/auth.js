@@ -115,6 +115,11 @@ async function loadData() {
     STORE[r.class] = r.data;
     SYNCED[r.class] = JSON.stringify(r.data);
   });
+  // Chuyển điểm danh kiểu cũ (20 ngày) sang theo tháng, trong bộ nhớ (lưu lên Supabase ở lần sửa kế tiếp)
+  Object.keys(STORE).forEach((c) => {
+    (STORE[c] || []).forEach(attOf);
+    SYNCED[c] = JSON.stringify(STORE[c]);
+  });
 }
 // Ghi dữ liệu lớp lên Supabase (gộp các lần lưu liên tiếp)
 let saveTimer = 0;
@@ -476,7 +481,7 @@ V.reg = () => {
 window.regOk = async (u) => {
   const r = PROF.find((x) => x.u == u);
   if (!r) return;
-  const st = { ab: Array(DAYS).fill(0), sc: Object.fromEntries(SUBS.map((s) => [s, { tx: ["", "", ""], gk: "", ck: "" }])) };
+  const st = { att: {}, sc: Object.fromEntries(SUBS.map((s) => [s, { tx: ["", "", ""], gk: "", ck: "" }])) };
   if (await rpc("approve_student", { p_username: u, p_student: st })) {
     V.logs.unshift(U.n + " duyệt đăng ký học sinh " + r.n + " (" + r.c + ")");
     await refresh();

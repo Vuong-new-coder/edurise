@@ -21,8 +21,73 @@ function gpa(st) {
   const a = SUBS.map((s) => avgSub(st, s)).filter((v) => v !== null);
   return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 }
-const absN = (st) => st.ab.filter((v) => v == 2).length,
-  exN = (st) => st.ab.filter((v) => v == 1).length;
+/* ---------- Điểm danh theo tháng ----------
+   Mỗi học sinh có st.att = { "2026-12": { "3": 2, "10": 1 } }: tháng, rồi ngày, rồi trạng thái
+   (1 = vắng có phép, 2 = vắng không phép). Ngày không ghi nghĩa là có mặt.
+   Dữ liệu cũ (st.ab, 20 ngày gần nhất) tự chuyển sang kiểu này. */
+const STUDY = [1, 2, 3, 4, 5, 6]; // ngày học trong tuần: 1 = thứ 2 ... 6 = thứ 7, 0 = chủ nhật. Trường học 5 ngày/tuần thì bỏ số 6.
+const monthKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+function attOf(st) {
+  if (!st.att) {
+    st.att = {};
+    if (st.ab) {
+      const t = new Date(),
+        n = st.ab.length;
+      st.ab.forEach((v, i) => {
+        if (!v) return;
+        const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (n - 1 - i)),
+          k = monthKey(d);
+        (st.att[k] = st.att[k] || {})[d.getDate()] = v;
+      });
+      delete st.ab;
+    }
+  }
+  return st.att;
+}
+const getAtt = (st, m, d) => (attOf(st)[m] && attOf(st)[m][d]) || 0;
+function setAtt(st, m, d, v) {
+  const a = attOf(st);
+  if (v) (a[m] = a[m] || {})[d] = v;
+  else if (a[m]) {
+    delete a[m][d];
+    if (!Object.keys(a[m]).length) delete a[m];
+  }
+}
+function attCount(st, v, m) {
+  const a = attOf(st);
+  let n = 0;
+  Object.keys(a).forEach((k) => {
+    if (m && k != m) return;
+    Object.keys(a[k]).forEach((d) => {
+      if (a[k][d] == v) n++;
+    });
+  });
+  return n;
+}
+// Số buổi vắng không phép / có phép: của tháng m, hoặc cả kỳ nếu không nói tháng
+const absN = (st, m) => attCount(st, 2, m),
+  exN = (st, m) => attCount(st, 1, m);
+const attSum = (st, m) => absN(st, m) + " KP · " + exN(st, m) + " CP";
+// Số ngày học của tháng m tính tới hôm nay
+function studyDays(m) {
+  const [y, mo] = m.split("-").map(Number),
+    n = new Date(y, mo, 0).getDate(),
+    now = new Date();
+  let c = 0;
+  for (let d = 1; d <= n; d++) {
+    const dt = new Date(y, mo - 1, d);
+    if (dt > now) break;
+    if (STUDY.includes(dt.getDay())) c++;
+  }
+  return c;
+}
+// Tỉ lệ chuyên cần của cả lớp trong tháng m (mặc định tháng này), chỉ trừ buổi vắng không phép
+function attRate(list, m) {
+  m = m || monthKey(new Date());
+  const sd = studyDays(m);
+  if (!list.length || !sd) return 100;
+  return Math.max(0, 100 - (list.reduce((a, s) => a + absN(s, m), 0) / (list.length * sd)) * 100);
+}
 function rank(g) {
   return g >= 8
     ? ["Giỏi", "t-ok"]
@@ -61,7 +126,7 @@ function risk(st) {
   const a = absN(st);
   if (a >= 2) {
     sc += a * 5;
-    why.push("Vắng không phép " + a + " buổi trong " + DAYS + " ngày");
+    why.push("Vắng không phép " + a + " buổi từ đầu kỳ");
   }
   const t = trend(st);
   if (t < -0.5) {

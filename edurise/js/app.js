@@ -82,12 +82,14 @@ function render() {
   document.querySelectorAll(".hm b").forEach(
     (b) =>
       (b.onclick = () => {
+        if (b.dataset.i === undefined) return; // ô ngày không học hoặc chưa tới
         if (!canMark(+b.dataset.i)) return toast(markMsg());
         const st = D[+b.dataset.i],
-          d = +b.dataset.d;
-        st.ab[d] = (st.ab[d] + 1) % 3;
-        b.className = st.ab[d] == 1 ? "e" : st.ab[d] == 2 ? "x" : "";
-        document.getElementById("ac" + st.id).textContent = absN(st) + " KP";
+          d = +b.dataset.d,
+          v = (getAtt(st, V.am, d) + 1) % 3;
+        setAtt(st, V.am, d, v);
+        b.className = v == 1 ? "e" : v == 2 ? "x" : "";
+        document.getElementById("ac" + st.id).textContent = attSum(st, V.am);
         save();
       }),
   );

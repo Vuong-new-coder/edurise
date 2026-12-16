@@ -1128,3 +1128,21 @@ a {
     font-size: 19px;
   }
 }
+
+/* ---- Điểm danh theo tháng: số ngày thật trong ô, ô không học và ô chưa tới ---- */
+.rank > .hm b[data-n]::after {
+  content: attr(data-n);
+}
+.hm b.off {
+  background: transparent;
+  border: 1px dashed var(--line);
+  cursor: default;
+}
+.hm b.fut {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.hm b.off:hover,
+.hm b.fut:hover {
+  transform: none;
+}

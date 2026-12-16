@@ -48,8 +48,7 @@ const V = {
       (x) =>
         dist[["Giỏi", "Khá", "Trung bình", "Yếu"].indexOf(rank(x)[0])][1]++,
     );
-    const att =
-      100 - (D.reduce((a, s) => a + absN(s), 0) / (D.length * DAYS)) * 100;
+    const att = attRate(D);
     return (
       "<h2>Tổng quan lớp " +
       CFG.cls +
@@ -57,7 +56,7 @@ const V = {
       D.length +
       '</div></div><div class="card"><div class="mut">Điểm TB cả lớp</div><div class="big">' +
       av.toFixed(2) +
-      '</div></div><div class="card"><div class="mut">Chuyên cần</div><div class="big">' +
+      '</div></div><div class="card"><div class="mut">Chuyên cần tháng này</div><div class="big">' +
       att.toFixed(0) +
       '%</div></div><div class="card"><div class="mut">Cần quan tâm ngay</div><div class="big" style="color:var(--r)">' +
       hi +
@@ -148,33 +147,36 @@ const V = {
     );
   },
   att() {
+    const m = V.am || (V.am = monthKey(new Date())),
+      [y, mo] = m.split("-").map(Number),
+      n = new Date(y, mo, 0).getDate(),
+      now = new Date(),
+      isCur = m == monthKey(now),
+      WD = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"],
+      cell = (st, d) => {
+        const dt = new Date(y, mo - 1, d),
+          t = WD[dt.getDay()] + ", " + d + "/" + mo;
+        if (!STUDY.includes(dt.getDay()))
+          return '<b class="off" data-n="' + d + '" title="' + t + ' (không học)"></b>';
+        if (dt > now)
+          return '<b class="fut" data-n="' + d + '" title="' + t + ' (chưa tới)"></b>';
+        const v = getAtt(st, m, d);
+        return (
+          '<b class="' + (v == 1 ? "e" : v == 2 ? "x" : "") + '" data-i="' + st.id + '" data-d="' + d +
+          '" data-n="' + d + '" title="' + t + '"></b>'
+        );
+      };
     return (
-      '<h2>Điểm danh 20 ngày gần nhất</h2><p class="mut">Bấm vào ô để đổi: xanh = có mặt, vàng = vắng có phép, đỏ = vắng không phép.</p><div class="card">' +
+      '<h2>Điểm danh tháng ' + mo + "/" + y + '</h2><div class="row"><button class="btn alt" onclick="attMonth(-1)">Tháng trước</button><b>Tháng ' +
+      mo + "/" + y + '</b><button class="btn alt" onclick="attMonth(1)"' + (isCur ? " disabled" : "") + ">Tháng sau</button>" +
+      (isCur ? "" : '<button class="btn alt" onclick="attMonth(0)">Về tháng này</button>') +
+      '</div><p class="mut">Bấm vào ô để đổi: xanh = có mặt, vàng = vắng có phép (CP), đỏ = vắng không phép (KP). Ô nét đứt là ngày không học, ô mờ là ngày chưa tới. Chuyên cần tháng này của lớp: ' +
+      attRate(D, m).toFixed(0) + '%.</p><div class="card">' +
       D.map(
         (st) =>
-          '<div class="rank"><span style="width:170px;flex:none">' +
-          st.name +
-          tick(st) +
-          '</span><div class="hm">' +
-          st.ab
-            .map(
-              (v, d) =>
-                '<b class="' +
-                (v == 1 ? "e" : v == 2 ? "x" : "") +
-                '" data-i="' +
-                st.id +
-                '" data-d="' +
-                d +
-                '" title="Ngày ' +
-                (d + 1) +
-                '"></b>',
-            )
-            .join("") +
-          '</div><span class="mut" id="ac' +
-          st.id +
-          '">' +
-          absN(st) +
-          " KP</span></div>",
+          '<div class="rank"><span style="width:170px;flex:none">' + st.name + tick(st) + '</span><div class="hm">' +
+          Array.from({ length: n }, (_, i) => cell(st, i + 1)).join("") +
+          '</div><span class="mut" id="ac' + st.id + '">' + attSum(st, m) + "</span></div>",
       ).join("") +
       "</div>"
     );
@@ -353,4 +355,11 @@ const V = {
       '</div><div class="row" style="margin-top:8px"><input id="mi" placeholder="Nhập tin nhắn" style="flex:1;min-width:200px"><button class="btn" id="ms">Gửi</button></div></div>'
     );
   },
+};
+// Chuyển tháng ở màn hình điểm danh: -1 tháng trước, 1 tháng sau, 0 về tháng này
+window.attMonth = (k) => {
+  const [y, mo] = (V.am || monthKey(new Date())).split("-").map(Number),
+    d = k ? new Date(y, mo - 1 + k, 1) : new Date();
+  V.am = monthKey(d);
+  render();
 };
