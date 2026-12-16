@@ -19,8 +19,8 @@ function landScreen() {
   const btns = '<button class="btn lp-in" onclick="goLogin()">Đăng nhập</button><button class="btn lp-up" onclick="regOpen()">Đăng ký</button>';
   document.getElementById("app").innerHTML =
     '<div class="lp"><div class="lp-bar"><div class="lp-logo">' + CFG.appA + "<i>" + CFG.appB + '</i></div><div class="lp-act">' + btns + "</div></div>" +
-    '<section class="lp-hero lp-wrap"><div><h1>Biết em nào cần được giúp, từ sớm.</h1>' +
-    "<p>" + CFG.appA + CFG.appB + " gom sổ điểm, điểm danh và liên lạc với phụ huynh của cả lớp vào một nơi, rồi tự báo cho thầy cô khi một em có dấu hiệu tụt lại.</p>" +
+    '<section class="lp-hero lp-wrap"><div><h1>Quản lý học sinh, điểm số và chuyên cần trong một hệ thống.</h1>' +
+    "<p>" + CFG.appA + CFG.appB + " giúp nhà trường quản lý hồ sơ học sinh, sổ điểm, điểm danh và liên lạc với phụ huynh tại một nơi.</p>" +
     '<div class="mut">' + CFG.school + " · " + CFG.term + "</div></div>" +
     '<div class="lp-demo" role="img" aria-label="Ví dụ minh họa hồ sơ học sinh và cảnh báo sớm">' +
     '<div class="card lp-st"><div class="lp-n">Nguyễn Minh Anh ' + tickSvg(3) + '</div><div class="mut">Ví dụ minh họa · không phải dữ liệu thật</div>' +
