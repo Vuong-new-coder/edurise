@@ -25,7 +25,7 @@ function gpa(st) {
    Mỗi học sinh có st.att = { "2026-12": { "3": 2, "10": 1 } }: tháng, rồi ngày, rồi trạng thái
    (1 = vắng có phép, 2 = vắng không phép). Ngày không ghi nghĩa là có mặt.
    Dữ liệu cũ (st.ab, 20 ngày gần nhất) tự chuyển sang kiểu này. */
-const STUDY = [1, 2, 3, 4, 5, 6]; // ngày học trong tuần: 1 = thứ 2 ... 6 = thứ 7, 0 = chủ nhật. Trường học 5 ngày/tuần thì bỏ số 6.
+const STUDY = [1, 2, 3, 4, 5]; // ngày học trong tuần: 1 = thứ 2 ... 6 = thứ 7, 0 = chủ nhật. Trường học 5 ngày/tuần thì bỏ số 6.
 const monthKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
 function attOf(st) {
   if (!st.att) {
