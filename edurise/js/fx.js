@@ -96,6 +96,16 @@
     ":root[data-theme=dark] .er-panel,:root[data-theme=dark] .er-list{color-scheme:dark}",
     ".er-panel,.er-list{scrollbar-width:thin}",
     "#app>*,.grid>.card,.rank,.risk,.pod{animation-fill-mode:backwards!important}",
+    ".rank:has(>.hm){flex-wrap:wrap;row-gap:8px}",
+    ".rank:has(>.hm)>span:first-child{order:1;flex:1 1 0!important;width:auto!important;min-width:0;display:flex;align-items:center;font-weight:600}",
+    ".rank:has(>.hm)>.mut{order:2;margin-left:auto;white-space:nowrap}",
+    ".rank>.hm{order:3;flex:0 0 100%;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;counter-reset:d;scrollbar-width:thin;scrollbar-color:var(--g) var(--line);-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}",
+    ".rank>.hm::-webkit-scrollbar{height:8px}",
+    ".rank>.hm::-webkit-scrollbar-track{background:var(--line);border-radius:8px}",
+    ".rank>.hm::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--g),var(--g2));border-radius:8px}",
+    ".rank>.hm b{flex:none;width:26px;height:32px;display:grid;place-items:center;counter-increment:d}",
+    '.rank>.hm b::after{content:counter(d);font-size:10px;font-weight:700;color:var(--ink);opacity:.5;pointer-events:none}',
+    ".rank>.hm b.e::after,.rank>.hm b.x::after{color:#fff;opacity:.9}",
   ].join("\n");
   document.head.appendChild(css);
 
