@@ -1,7 +1,16 @@
 /* Tính điểm, học lực, điểm nguy cơ, huy hiệu, bản tin phụ huynh */
 const num = (v) => (v === "" || v == null || isNaN(+v) ? null : +v);
+// Học sinh đã có từ trước chưa có ô điểm của môn mới (ví dụ Tin học, GDCD thêm sau): bổ sung ô trống để không bị lỗi
+const blankSc = () => ({ tx: ["", "", ""], gk: "", ck: "" });
+function fixSc(st) {
+  st.sc = st.sc || {};
+  SUBS.forEach((s) => {
+    if (!st.sc[s]) st.sc[s] = blankSc();
+  });
+  return st;
+}
 function avgSub(st, s) {
-  const x = st.sc[s],
+  const x = (st.sc && st.sc[s]) || blankSc(),
     tx = x.tx.map(num).filter((v) => v !== null);
   let sum = tx.reduce((a, b) => a + b, 0),
     w = tx.length;
@@ -100,7 +109,7 @@ function rank(g) {
 function trend(st) {
   const xs = [];
   SUBS.forEach((s) =>
-    st.sc[s].tx.forEach((v) => {
+    ((st.sc && st.sc[s]) || blankSc()).tx.forEach((v) => {
       if (num(v) !== null) xs.push(+v);
     }),
   );
@@ -205,21 +214,22 @@ function digest(st) {
    - "Làm bài" = số đầu điểm giáo viên đã nhập (điểm thường xuyên, giữa kỳ, cuối kỳ của các môn)
    - "Chính xác" = điểm trung bình
    - "Chăm" = số buổi vắng không phép */
-// Ngưỡng cho tick. Cả học kỳ mỗi em có tối đa 25 đầu điểm (5 môn x 5 cột), muốn tick khó hơn thì tăng doneMin và goldDone.
-const TICK = { doneMin: 8, absMax: 2, goodAvg: 7.0, goldDone: 15, goldAvg: 8.0, goldAbs: 1 };
+// Ngưỡng cho tick. Cả học kỳ mỗi em có tối đa 5 đầu điểm mỗi môn (số môn nhân 5), muốn tick khó hơn thì tăng doneMin và goldDone.
+const TICK = { doneMin: 10, absMax: 2, goodAvg: 7.0, goldDone: 18, goldAvg: 8.0, goldAbs: 1, topAvg: 9.0 };
 function work(st) {
   let n = 0;
   SUBS.forEach((s) => {
-    const x = st.sc[s];
+    const x = (st.sc && st.sc[s]) || blankSc();
     x.tx.forEach((v) => { if (num(v) !== null) n++; });
     if (num(x.gk) !== null) n++;
     if (num(x.ck) !== null) n++;
   });
   return n;
 }
-// 0: chưa có tick, 1: xanh lá, 2: xanh dương, 3: vàng
+// 0: chưa có tick, 1: xanh lá, 2: xanh dương, 3: vàng, 4: cầu vồng (điểm trung bình từ topAvg)
 function tickLevel(st) {
   const w = work(st), g = gpa(st), a = absN(st);
+  if (w >= TICK.goldDone && g >= TICK.topAvg && a <= TICK.goldAbs) return 4;
   if (w >= TICK.goldDone && g >= TICK.goldAvg && a <= TICK.goldAbs) return 3;
   if (w >= TICK.doneMin && g >= TICK.goodAvg && a <= TICK.absMax) return 2;
   if (w >= TICK.doneMin && a <= TICK.absMax) return 1;
@@ -230,6 +240,7 @@ const TICKS = [
   { t: "Học sinh chăm chỉ", d: "Đi học đều (vắng không phép từ " + TICK.absMax + " buổi trở xuống) và đã có từ " + TICK.doneMin + " đầu điểm." },
   { t: "Học sinh giỏi, chăm chỉ", d: "Chăm chỉ và điểm trung bình từ " + TICK.goodAvg + " trở lên." },
   { t: "Học sinh xuất sắc", d: "Làm nhiều bài (từ " + TICK.goldDone + " đầu điểm), điểm trung bình từ " + TICK.goldAvg + " trở lên, vắng không phép tối đa " + TICK.goldAbs + " buổi." },
+  { t: "Học sinh xuất sắc đặc biệt", d: "Đủ điều kiện xuất sắc và điểm trung bình từ " + TICK.topAvg.toFixed(1) + " trở lên. Mức cao nhất." },
 ];
 const BADGE_PATH = (() => {
   let d = "";
@@ -239,10 +250,20 @@ const BADGE_PATH = (() => {
   }
   return d + "Z";
 })();
-const tickSvg = (l) =>
-  '<svg class="tick t' + l + '" viewBox="0 0 24 24" role="img" aria-label="' + TICKS[l].t + '"><title>' + TICKS[l].t + ": " + TICKS[l].d +
-  '</title><path d="' + BADGE_PATH + '" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let tkSeq = 0;
+const tickSvg = (l) => {
+  let defs = "", fill = "currentColor";
+  if (l == 4) {
+    const id = "tkg" + ++tkSeq; // mỗi biểu tượng một mã riêng để màu chuyển sắc luôn hiện
+    defs = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5ea8"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#22c3ee"/></linearGradient></defs>';
+    fill = "url(#" + id + ")";
+  }
+  return (
+    '<svg class="tick t' + l + '" viewBox="0 0 24 24" role="img" aria-label="' + TICKS[l].t + '">' + defs + "<title>" + TICKS[l].t + ": " + TICKS[l].d +
+    '</title><path d="' + BADGE_PATH + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  );
+};
 const tick = (st) => { const l = tickLevel(st); return l ? tickSvg(l) : ""; };
 const tickLegend = () =>
   '<div class="card legend"><b>Tick xác nhận</b>' +
-  [1, 2, 3].map((l) => '<div class="lg">' + tickSvg(l) + "<span><b>" + TICKS[l].t + "</b><br><span class=\"mut\">" + TICKS[l].d + "</span></span></div>").join("") + "</div>";
+  [1, 2, 3, 4].map((l) => '<div class="lg">' + tickSvg(l) + "<span><b>" + TICKS[l].t + "</b><br><span class=\"mut\">" + TICKS[l].d + "</span></span></div>").join("") + "</div>";

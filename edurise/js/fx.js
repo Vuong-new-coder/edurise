@@ -95,6 +95,8 @@
     '.er-panel input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}',
     ":root[data-theme=dark] .er-panel,:root[data-theme=dark] .er-list{color-scheme:dark}",
     ".er-panel,.er-list{scrollbar-width:thin}",
+    ".tick.t4{filter:drop-shadow(0 0 4px rgba(168,85,247,.7));animation:glow4 2.4s ease-in-out infinite}",
+    "@keyframes glow4{0%,100%{filter:drop-shadow(0 0 2px rgba(255,94,168,.6))}50%{filter:drop-shadow(0 0 9px rgba(168,85,247,.95))}}",
     "details.ms>summary{min-height:42px;padding:9px 12px;border-radius:12px;font-size:15px;transition:border-color .2s,box-shadow .2s,background-color .3s}",
     "details.ms>summary:hover{border-color:var(--g)}",
     "details.ms .mt{font-size:15px}",

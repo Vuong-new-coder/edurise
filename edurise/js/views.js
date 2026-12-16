@@ -101,7 +101,7 @@ const V = {
       ).join("") +
       '</select><span class="mut">Hệ số 1: 3 điểm thường xuyên · Hệ số 2: giữa kỳ · Hệ số 3: cuối kỳ. Gõ điểm, hệ thống tự tính ngay.</span></div><div class="card wrap"><table><tr><th>Học sinh</th><th>TX1</th><th>TX2</th><th>TX3</th><th>Giữa kỳ</th><th>Cuối kỳ</th><th>TB môn</th></tr>' +
       D.map((st) => {
-        const x = st.sc[V.sub],
+        const x = fixSc(st).sc[V.sub],
           a = avgSub(st, V.sub);
         return (
           "<tr><td>" +
@@ -302,7 +302,7 @@ const V = {
     const st = D[selStu];
     V.gt = V.gt || 8;
     const rows = SUBS.map((s) => {
-      const x = st.sc[s],
+      const x = st.sc[s] || blankSc(),
         tx = x.tx.map(num).filter((v) => v !== null);
       let sum = tx.reduce((a, b) => a + b, 0),
         w = tx.length,

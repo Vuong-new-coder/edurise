@@ -117,7 +117,10 @@ async function loadData() {
   });
   // Chuyển điểm danh kiểu cũ (20 ngày) sang theo tháng, trong bộ nhớ (lưu lên Supabase ở lần sửa kế tiếp)
   Object.keys(STORE).forEach((c) => {
-    (STORE[c] || []).forEach(attOf);
+    (STORE[c] || []).forEach((st) => {
+      attOf(st);
+      fixSc(st);
+    });
     SYNCED[c] = JSON.stringify(STORE[c]);
   });
 }
@@ -286,7 +289,14 @@ render = function () {
   if (!U) return landMode ? landScreen() : regMode ? regScreen() : loginScreen();
   document.body.classList.remove("login");
   if (U.r == "GV bộ môn" && !U.subs.includes(V.sub)) V.sub = U.subs[0] || SUBS[0];
-  baseRender();
+  try {
+    baseRender();
+  } catch (err) {
+    // Lỗi khi vẽ một màn hình: báo rõ thay vì để giao diện nửa cũ nửa mới
+    console.error(err);
+    document.getElementById("app").innerHTML =
+      '<div class="card"><b>Không mở được màn hình này</b><p class="mut">Có lỗi khi hiển thị dữ liệu. Hãy tải lại trang. Nếu vẫn lỗi, báo cho quản trị viên.</p></div>';
+  }
   const box = document.getElementById("roles");
   box.style.background = "none";
   box.innerHTML =
