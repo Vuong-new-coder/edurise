@@ -1,6 +1,35 @@
 /* Tính điểm, học lực, điểm nguy cơ, huy hiệu, bản tin phụ huynh */
 const num = (v) => (v === "" || v == null || isNaN(+v) ? null : +v);
 // Học sinh đã có từ trước chưa có ô điểm của môn mới (ví dụ Tin học, GDCD thêm sau): bổ sung ô trống để không bị lỗi
+// ---------- Làm sạch dữ liệu đọc từ máy chủ ----------
+// Dữ liệu lớp do người có quyền ghi gửi lên; trước khi hiện ra trang, giữ lại đúng kiểu và bỏ ký tự nguy hiểm (chống chèn mã).
+const cleanTxt = (v) => String(v == null ? "" : v).replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim();
+const cleanScore = (v) => {
+  v = String(v == null ? "" : v).trim().replace(",", ".");
+  return /^\d{1,2}(\.\d{1,2})?$/.test(v) && +v <= 10 ? v : "";
+};
+function sanitizeStudent(st, i) {
+  if (!Number.isInteger(st.id)) st.id = i;
+  st.name = cleanTxt(st.name);
+  st.xp = Number.isFinite(+st.xp) ? +st.xp : 0;
+  fixSc(st);
+  SUBS.forEach((s) => {
+    const x = st.sc[s];
+    x.tx = [0, 1, 2].map((k) => cleanScore((x.tx || [])[k]));
+    x.gk = cleanScore(x.gk);
+    x.ck = cleanScore(x.ck);
+  });
+  const a = attOf(st); // điểm danh: chỉ giữ tháng dạng yyyy-mm, ngày 1 đến 31, trạng thái 1 hoặc 2
+  Object.keys(a).forEach((m) => {
+    if (!/^\d{4}-\d{2}$/.test(m) || !a[m] || typeof a[m] != "object") return delete a[m];
+    Object.keys(a[m]).forEach((d) => {
+      const v = +a[m][d];
+      if (!/^\d{1,2}$/.test(d) || +d < 1 || +d > 31 || (v != 1 && v != 2)) delete a[m][d];
+      else a[m][d] = v;
+    });
+  });
+  return st;
+}
 const blankSc = () => ({ tx: ["", "", ""], gk: "", ck: "" });
 function fixSc(st) {
   st.sc = st.sc || {};
@@ -35,6 +64,11 @@ function gpa(st) {
    (1 = vắng có phép, 2 = vắng không phép). Ngày không ghi nghĩa là có mặt.
    Dữ liệu cũ (st.ab, 20 ngày gần nhất) tự chuyển sang kiểu này. */
 const STUDY = [1, 2, 3, 4, 5]; // ngày học trong tuần: 1 = thứ 2 ... 6 = thứ 7, 0 = chủ nhật. Trường học 5 ngày/tuần thì bỏ số 6.
+// Ngày nghỉ: 1/1, 30/4, 1/5, 2/9 tự động. Các ngày nghỉ khác (Tết Nguyên đán, Giỗ Tổ, nghỉ bù...) thêm vào HOLIDAYS theo mẫu "2027-02-08".
+const HOLIDAYS = [];
+const FIXED_OFF = ["01-01", "04-30", "05-01", "09-02"];
+const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const isStudyDay = (dt) => STUDY.includes(dt.getDay()) && !HOLIDAYS.includes(ymd(dt)) && !FIXED_OFF.includes(ymd(dt).slice(5));
 const monthKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
 function attOf(st) {
   if (!st.att) {
@@ -86,7 +120,7 @@ function studyDays(m) {
   for (let d = 1; d <= n; d++) {
     const dt = new Date(y, mo - 1, d);
     if (dt > now) break;
-    if (STUDY.includes(dt.getDay())) c++;
+    if (isStudyDay(dt)) c++;
   }
   return c;
 }
@@ -127,7 +161,10 @@ function risk(st) {
     sc += (6.5 - g) * 14;
     why.push("Điểm trung bình " + g.toFixed(1) + " thấp hơn mức khá");
   }
-  const low = SUBS.filter((s) => (avgSub(st, s) || 10) < 5);
+  const low = SUBS.filter((s) => {
+    const a = avgSub(st, s);
+    return a !== null && a < 5; // điểm trung bình 0 vẫn là dưới 5
+  });
   if (low.length) {
     sc += low.length * 8;
     why.push("Dưới 5.0 ở môn: " + low.join(", "));
@@ -146,9 +183,8 @@ function risk(st) {
 }
 function sugg(st, r) {
   const o = [];
-  const w = SUBS.slice().sort(
-    (x, y) => (avgSub(st, x) || 10) - (avgSub(st, y) || 10),
-  )[0];
+  const av10 = (m) => (avgSub(st, m) === null ? 10 : avgSub(st, m)); // môn chưa có điểm xếp cuối
+  const w = SUBS.slice().sort((x, y) => av10(x) - av10(y))[0];
   if (r.score >= 50) o.push("Gặp phụ huynh trong tuần này");
   if (r.score >= 25) o.push("Xếp bạn học kèm môn " + w);
   if (absN(st) >= 3) o.push("Tìm hiểu lý do nghỉ học");
@@ -186,7 +222,7 @@ function digest(st) {
   return (
     "Kính gửi phụ huynh em " +
     st.name +
-    ". Tuần qua em đạt điểm trung bình " +
+    ". Tính đến nay, em đạt điểm trung bình " +
     g.toFixed(2) +
     " (học lực " +
     r +

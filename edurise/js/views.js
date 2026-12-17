@@ -156,7 +156,7 @@ const V = {
       cell = (st, d) => {
         const dt = new Date(y, mo - 1, d),
           t = WD[dt.getDay()] + ", " + d + "/" + mo;
-        if (!STUDY.includes(dt.getDay()))
+        if (!isStudyDay(dt))
           return '<b class="off" data-n="' + d + '" title="' + t + ' (không học)"></b>';
         if (dt > now)
           return '<b class="fut" data-n="' + d + '" title="' + t + ' (chưa tới)"></b>';
@@ -319,7 +319,7 @@ const V = {
       stuSel() +
       '<label>Điểm TB môn mong muốn <input id="gt" type="number" min="5" max="10" step=".1" value="' +
       V.gt +
-      '" style="width:70px"></label></div><p class="mut">Tính điểm cuối kỳ tối thiểu cần đạt ở từng môn để đạt mục tiêu.</p>' +
+      '" style="width:70px"></label></div><p class="mut">Tính điểm cuối kỳ tối thiểu cần đạt ở từng môn để đạt mục tiêu. Con số chưa tính các điểm thường xuyên có thể phát sinh thêm, nên chỉ để tham khảo.</p>' +
       rows
         .map((r) => {
           const c = r.need > 10 ? "t-b" : r.need > 8.5 ? "t-w" : "t-ok";
@@ -346,7 +346,7 @@ const V = {
     const st = D[selStu],
       t = digest(st);
     return (
-      '<h2>Bản tin tuần cho phụ huynh</h2><div class="row">' +
+      '<h2>Bản tin cho phụ huynh</h2><div class="row">' +
       stuSel() +
       '</div><div class="card"><div class="msg" id="dg">' +
       t +

@@ -68,12 +68,12 @@ let PROF = [], // tất cả hồ sơ mà người đang đăng nhập được 
   landMode = true; // true: đang ở trang giới thiệu
 const toUser = (p) => ({
   u: p.username,
-  n: (p.role == "Phụ huynh" ? "Phụ huynh em " : "") + p.name,
+  n: (p.role == "Phụ huynh" ? "Phụ huynh em " : "") + clean(p.name),
   r: p.role,
-  c: p.class || undefined,
-  sub: p.sub ? p.sub.split(",").join(", ") : undefined,
-  subs: p.sub ? p.sub.split(",") : [],
-  cs: p.classes || undefined,
+  c: p.class ? clean(p.class) : undefined,
+  sub: p.sub ? p.sub.split(",").map(clean).join(", ") : undefined,
+  subs: p.sub ? p.sub.split(",").map(clean) : [],
+  cs: p.classes ? p.classes.map(clean) : undefined,
   sid: p.sid,
   to: p.sid != null ? p.sid % 4 : 0,
   st: p.status,
@@ -117,10 +117,9 @@ async function loadData() {
   });
   // Chuyển điểm danh kiểu cũ (20 ngày) sang theo tháng, trong bộ nhớ (lưu lên Supabase ở lần sửa kế tiếp)
   Object.keys(STORE).forEach((c) => {
-    (STORE[c] || []).forEach((st) => {
-      attOf(st);
-      fixSc(st);
-    });
+    // Làm sạch từng học sinh: giữ đúng kiểu dữ liệu, bỏ ký tự nguy hiểm, thêm môn còn thiếu
+    STORE[c] = Array.isArray(STORE[c]) ? STORE[c].filter((st) => st && typeof st == "object") : [];
+    STORE[c].forEach(sanitizeStudent);
     SYNCED[c] = JSON.stringify(STORE[c]);
   });
 }
