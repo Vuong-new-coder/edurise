@@ -18,7 +18,8 @@ V.org = () => {
           const mine = cls.filter((k) => k.campus_id == cp.id),
             levels = [...new Set(mine.map((k) => k.level))].sort((a, b) => a - b);
           return (
-            '<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Phân hiệu ' + (cp.no || '') + ': ' + cp.name + '</b><span class="mut">' + mine.length + " lớp</span>" +
+            '<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>' + cp.name + '</b><span class="mut">' + mine.length + " lớp</span>" +
+            (isSysAdmin() ? '<label class="mut">Số <input id="cn' + cp.id + '" type="number" min="1" max="99" value="' + (cp.no || "") + '" style="width:64px"></label><button class="btn alt" onclick="orgSetNo(' + quote(cp.id) + ')">Gán số</button>' : "") +
             (can && !mine.length ? '<button class="btn alt" onclick="orgDelCampus(' + quote(cp.id) + ')">' + (V.delAsk == cp.id ? "Xác nhận xóa" : "Xóa phân hiệu") + "</button>" : "") +
             "</div>" +
             (levels.length
@@ -56,7 +57,7 @@ V.org = () => {
       ? '<div class="card" style="margin-top:12px"><b>Thêm phân hiệu</b><div class="row" style="margin-top:8px"><input id="ocn" placeholder="Tên phân hiệu" style="flex:1;min-width:200px"><button class="btn" onclick="orgAddCampus()">Tạo phân hiệu</button></div></div>' +
         (cps.length
           ? '<div class="card" style="margin-top:12px"><b>Thêm lớp</b><div class="row" style="margin-top:8px"><label>Phân hiệu <select id="olc">' +
-            cps.map((c) => '<option value="' + c.id + '">' + (c.no ? c.no + " – " : "") + c.name + "</option>").join("") +
+            cps.map((c) => '<option value="' + c.id + '">' + c.name + "</option>").join("") +
             '</select></label><label>Khối <select id="oll">' + lv.map((l) => "<option" + (l == 9 ? " selected" : "") + ">" + l + "</option>").join("") +
             '</select></label><input id="oln" placeholder="Tên lớp, ví dụ 9A" style="width:170px"><button class="btn" onclick="orgAddClass()">Tạo lớp</button></div></div>'
           : "")
@@ -97,6 +98,14 @@ window.orgAddClass = () => {
     return toast("Tên lớp gồm chữ và số, kết thúc bằng chữ cái, ví dụ 9A (số phân hiệu tự thêm vào sau)");
   const n = b + cp.no;
   return orgDo("create_class", { p_campus: cp.id, p_level: +orgVal("oll"), p_name: n }, "tạo lớp " + n);
+};
+window.orgSetNo = (id) => {
+  const c = ORG.campuses.find((x) => x.id == id),
+    v = +((document.getElementById("cn" + id) || {}).value);
+  if (!c) return;
+  if (!Number.isInteger(v) || v < 1 || v > 99) return toast("Số phân hiệu từ 1 đến 99");
+  if (v == c.no) return toast("Phân hiệu này đã mang số " + v);
+  return orgDo("set_campus_no", { p_campus: id, p_no: v }, "gán số " + v + " cho phân hiệu " + c.name);
 };
 window.orgDelClass = (id) => {
   const k = ORG.classes.find((x) => x.id == id);
