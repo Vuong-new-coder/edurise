@@ -12,6 +12,7 @@ function sanitizeStudent(st, i) {
   if (!Number.isInteger(st.id)) st.id = i;
   st.name = cleanTxt(st.name);
   st.xp = Number.isFinite(+st.xp) ? +st.xp : 0;
+  if (st.sq !== undefined && !(Number.isInteger(st.sq) && st.sq >= 0 && st.sq < 4)) delete st.sq;
   fixSc(st);
   SUBS.forEach((s) => {
     const x = st.sc[s];
@@ -30,6 +31,8 @@ function sanitizeStudent(st, i) {
   });
   return st;
 }
+// Tổ học tập (0 đến 3) của học sinh: lưu ở st.sq, học sinh cũ chưa có thì tính theo id % 4
+const sqOf = (st) => (st && Number.isInteger(st.sq) && st.sq >= 0 && st.sq < 4 ? st.sq : st ? st.id % 4 : 0);
 const blankSc = () => ({ tx: ["", "", ""], gk: "", ck: "" });
 function fixSc(st) {
   st.sc = st.sc || {};

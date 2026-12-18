@@ -2,11 +2,12 @@
 const CFG = {
   appA: "Edu", // phần đầu của tên ứng dụng
   appB: "Rise", // phần sau, hiện màu vàng
-  school: "Trường THCS Trường Vinh 3",
+  school: "EduRise", // tên trường đang xem (tự cập nhật từ Supabase)
+  schoolId: "", // id trường đang xem (tự cập nhật)
   term: "HK1 2026–2027",
   demo: false, // hiện nút điền nhanh tài khoản demo ở màn hình đăng nhập (đặt false khi nộp chính thức)
-  home: "9A1", // lớp mặc định của giáo viên, học sinh, phụ huynh
-  cls: "9A1", // lớp đang xem (tự cập nhật)
+  home: "", // lớp mặc định (tự cập nhật: lớp đầu tiên của trường)
+  cls: "", // lớp đang xem (tự cập nhật)
   gvcn: "", // giáo viên chủ nhiệm lớp đang xem (tự cập nhật)
   // Email thật của bạn, dùng làm gốc cho email nội bộ của tài khoản (ví dụ "ten.ban@gmail.com"). Bắt buộc điền.
   mailBase: "HVCP012@gmail.com",

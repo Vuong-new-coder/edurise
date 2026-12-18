@@ -75,7 +75,9 @@ const toUser = (p) => ({
   subs: p.sub ? p.sub.split(",").map(clean) : [],
   cs: p.classes ? p.classes.map(clean) : undefined,
   sid: p.sid,
-  to: p.sid != null ? p.sid % 4 : 0,
+  to: 0, // tổ của học sinh: tính từ dữ liệu lớp trong startSession
+  sch: p.school_id,
+  cm: p.campus_id, // phân hiệu: lãnh đạo gắn phân hiệu thì chỉ quản lý phân hiệu đó
   st: p.status,
   lock: p.locked,
   d: p.dob,
@@ -83,11 +85,55 @@ const toUser = (p) => ({
 });
 const STAFF = () => PROF.filter((a) => isStaffRole(a.r));
 const PUPILS = () => PROF.filter((a) => a.r == "Học sinh");
+// ---------- Cơ cấu tổ chức: Trường -> Phân hiệu -> Khối -> Lớp (bảng schools, campuses, grades, classes) ----------
+let ORG = { schools: [], campuses: [], classes: [] };
+const setSchoolLabel = () => {
+  CFG.school = ORG.schools.length == 1 ? ORG.schools[0].name : CFG.appA + CFG.appB;
+};
+async function loadOrg() {
+  const q = (t, c) => sb.from(t).select(c).order("name");
+  const [s, c, k] = await Promise.all([q("schools", "id,name,code"), q("campuses", "id,school_id,name"), q("classes", "id,school_id,campus_id,name,grades(level)")]);
+  ORG = {
+    schools: (s.data || []).map((x) => ({ ...x, name: clean(x.name) })),
+    campuses: (c.data || []).map((x) => ({ ...x, name: clean(x.name) })),
+    classes: (k.data || []).map((x) => ({ ...x, name: clean(x.name), level: x.grades ? x.grades.level : 0 })),
+  };
+  setSchoolLabel();
+}
+// Chọn trường đang làm việc: nạp danh sách lớp (CLASSES) của trường đó
+function useSchool(id) {
+  const s = ORG.schools.find((x) => x.id == id) || ORG.schools[0];
+  CFG.schoolId = s ? s.id : "";
+  if (s) CFG.school = s.name;
+  CLASSES.length = 0;
+  ORG.classes
+    .filter((k) => k.school_id == CFG.schoolId)
+    .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
+    .forEach((k) => {
+      const cp = ORG.campuses.find((x) => x.id == k.campus_id);
+      CLASSES.push([k.name, "", k.id, cp ? cp.name : "", k.level, k.campus_id]);
+    });
+  CFG.home = CLASSES.length ? CLASSES[0][0] : "";
+  V.ucl = CFG.home;
+}
+const cmName = (id) => (ORG.campuses.find((c) => c.id == id) || { name: "?" }).name;
+const classNames = (sid) => ORG.classes.filter((k) => k.school_id == sid).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((k) => k.name);
+window.pickSchool = async (id) => {
+  await flush();
+  useSchool(id);
+  await loadDir();
+  await loadData();
+  loadClass(CFG.home);
+  selStu = 0;
+  tab = R[role].t[0][0];
+  render();
+};
+
 const myClasses = () =>
   !U
     ? []
     : isAll(U.r)
-      ? CLASSES.map((c) => c[0])
+      ? CLASSES.filter((c) => !U.cm || c[5] == U.cm).map((c) => c[0])
       : U.r == "GV chủ nhiệm"
         ? [U.c].concat((U.cs || []).filter((x) => x != U.c))
         : U.cs || [U.c || CFG.home];
@@ -98,7 +144,9 @@ const regMsg = (st) =>
 
 async function loadDir() {
   const { data } = await sb.from("profiles").select("*").order("created_at");
-  PROF = (data || []).map(toUser);
+  // Admin thấy mọi trường: chỉ hiện hồ sơ của trường đang chọn
+  PROF = (data || []).filter((p) => p.role == "Quản trị viên (Admin)" || !CFG.schoolId || p.school_id == CFG.schoolId).map(toUser);
+  CLASSES.forEach((c) => (c[1] = ""));
   STAFF()
     .filter((a) => a.r == "GV chủ nhiệm")
     .forEach((a) => {
@@ -106,36 +154,64 @@ async function loadDir() {
       if (x) x[1] = a.n;
     });
 }
-const SYNCED = {};
+// Dữ liệu lớp: STORE và SYNCED khóa theo tên lớp (không trùng trong một trường), REV là số phiên bản trên máy chủ
+const SYNCED = {},
+  REV = {};
 async function loadData() {
-  const { data } = await sb.from("class_data").select("class,data");
   STORE = {};
   Object.keys(SYNCED).forEach((k) => delete SYNCED[k]);
+  Object.keys(REV).forEach((k) => delete REV[k]);
+  const ids = CLASSES.map((c) => c[2]);
+  if (!ids.length) return;
+  const { data, error } = await sb.from("class_data").select("class_id,data,rev").in("class_id", ids);
+  if (error) toast("Không tải được dữ liệu lớp: " + error.message);
+  const nm = Object.fromEntries(CLASSES.map((c) => [c[2], c[0]]));
   (data || []).forEach((r) => {
-    STORE[r.class] = r.data;
-    SYNCED[r.class] = JSON.stringify(r.data);
-  });
-  // Chuyển điểm danh kiểu cũ (20 ngày) sang theo tháng, trong bộ nhớ (lưu lên Supabase ở lần sửa kế tiếp)
-  Object.keys(STORE).forEach((c) => {
+    const c = nm[r.class_id];
+    if (!c) return;
     // Làm sạch từng học sinh: giữ đúng kiểu dữ liệu, bỏ ký tự nguy hiểm, thêm môn còn thiếu
-    STORE[c] = Array.isArray(STORE[c]) ? STORE[c].filter((st) => st && typeof st == "object") : [];
+    STORE[c] = (Array.isArray(r.data) ? r.data : []).filter((st) => st && typeof st == "object");
     STORE[c].forEach(sanitizeStudent);
     SYNCED[c] = JSON.stringify(STORE[c]);
+    REV[c] = r.rev;
   });
 }
-// Ghi dữ liệu lớp lên Supabase (gộp các lần lưu liên tiếp)
-let saveTimer = 0;
-async function flush() {
+// Ghi dữ liệu lớp lên Supabase (gộp các lần lưu liên tiếp, và xếp hàng để hai lần ghi không chồng nhau).
+// Mỗi lần ghi kèm số phiên bản: nếu người khác vừa sửa lớp này thì không ghi đè mà tải lại dữ liệu mới.
+let saveTimer = 0,
+  chain = Promise.resolve();
+async function conflict(c) {
+  toast("Lớp " + c + " vừa được người khác cập nhật. Đã tải lại dữ liệu mới, hãy nhập lại thay đổi vừa rồi.");
+  await loadData();
+  loadClass(CFG.cls);
+  render();
+}
+async function doFlush() {
   if (!U || !isStaffRole(U.r)) return;
   for (const c of Object.keys(STORE)) {
-    const s = JSON.stringify(STORE[c]);
-    if (s == SYNCED[c] || !myClasses().includes(c)) continue;
+    const s = JSON.stringify(STORE[c]),
+      cl = CLASSES.find((x) => x[0] == c);
+    if (!cl || s == SYNCED[c] || !myClasses().includes(c)) continue;
     if (SYNCED[c] === undefined && s == "[]") continue;
-    const { error } = await sb.from("class_data").upsert({ class: c, data: STORE[c], updated_at: new Date().toISOString() });
-    if (error) toast("Chưa lưu được lớp " + c + ": " + error.message);
-    else SYNCED[c] = s;
+    if (REV[c] === undefined) {
+      const { error } = await sb.from("class_data").insert({ class_id: cl[2], data: STORE[c] });
+      if (!error) {
+        SYNCED[c] = s;
+        REV[c] = 0;
+      } else if (error.code == "23505") await conflict(c); // lớp vừa có người tạo dữ liệu
+      else toast("Chưa lưu được lớp " + c + ": " + error.message);
+    } else {
+      const { data, error } = await sb.from("class_data").update({ data: STORE[c] }).eq("class_id", cl[2]).eq("rev", REV[c]).select("rev");
+      if (error) toast("Chưa lưu được lớp " + c + ": " + error.message);
+      else if (!data || !data.length) await conflict(c);
+      else {
+        SYNCED[c] = s;
+        REV[c] = data[0].rev;
+      }
+    }
   }
 }
+const flush = () => (chain = chain.then(doFlush).catch((e) => console.error(e)));
 save = () => {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flush, 600);
@@ -148,6 +224,7 @@ async function enter(uid) {
   if (error || !p) return "Không tải được hồ sơ. Thử lại.";
   if (p.locked) return "Tài khoản đã bị khóa. Liên hệ nhà trường.";
   if (p.status != "approved") return regMsg(p.status);
+  useSchool(p.school_id || CFG.schoolId);
   await loadDir();
   await loadData();
   startSession(toUser(p));
@@ -176,10 +253,11 @@ async function tryLogin(u, p) {
 function startSession(a) {
   U = a;
   role = a.r;
-  myTo = a.to != null ? a.to : 0;
-  selStu = a.sid != null ? a.sid : 0;
   V.sub = a.subs && a.subs.length ? a.subs[0] : SUBS[0];
-  loadClass(isAll(role) ? CFG.home : myClasses()[0]);
+  loadClass(myClasses()[0]);
+  selStu = a.sid != null ? a.sid : 0;
+  const me = a.sid != null ? D.find((s) => s.id == a.sid) : null;
+  myTo = me ? sqOf(me) : 0; // tổ thật của học sinh
   tab = R[role].t[0][0];
   V.logs.unshift(a.n + " đăng nhập (" + a.r + ")");
 }
@@ -189,12 +267,19 @@ window.logout = async () => {
   U = null;
   PROF = [];
   STORE = {};
+  Object.keys(SYNCED).forEach((k) => delete SYNCED[k]);
+  Object.keys(REV).forEach((k) => delete REV[k]);
+  CLASSES.length = 0;
+  CFG.schoolId = "";
+  loadClass("");
+  setSchoolLabel();
   landMode = true;
   regMode = false;
   render();
 };
 async function boot() {
   try {
+    await loadOrg();
     const { data } = await sb.auth.getSession();
     if (data.session && (await enter(data.session.user.id))) await sb.auth.signOut();
   } catch (e) {
@@ -232,22 +317,34 @@ function loginScreen() {
 }
 
 // ---------- Đăng ký học sinh ----------
+let regSch = "";
+window.regSchool = (id) => {
+  regSch = id;
+  document.getElementById("rc").innerHTML = opt(classNames(id), "");
+};
 function regScreen(done) {
   document.body.classList.add("login");
   document.title = CFG.appA + CFG.appB + " – Đăng ký học sinh";
+  if (!ORG.schools.some((x) => x.id == regSch)) regSch = ORG.schools.length ? ORG.schools[0].id : "";
+  const cn = classNames(regSch),
+    one = ORG.schools.length == 1;
   document.getElementById("app").innerHTML =
     '<div class="loginbox card"><a href="#" class="lp-back" onclick="goLand();return false">Quay lại trang giới thiệu</a><h1 class="lt">' + CFG.appA + "<i>" + CFG.appB + '</i></h1><div class="mut">' + CFG.school + " · Đăng ký học sinh</div>" +
     (done
       ? '<div class="card" style="margin-top:12px"><b>Đã gửi đăng ký</b><p class="mut">Tên đăng nhập: <b>' + done +
         "</b>. Giáo viên chủ nhiệm sẽ duyệt tài khoản. Sau khi được duyệt, em đăng nhập bằng tên đăng nhập và mật khẩu vừa tạo. Phụ huynh dùng tên đăng nhập <b>ph-" + done +
         '</b> với cùng mật khẩu đó.</p></div><button class="btn" style="width:100%" onclick="regBack()">Về màn hình đăng nhập</button>'
-      : '<label>Họ và tên<input id="rn" autocomplete="name"></label><label>Lớp<select id="rc">' + opt(CLASSES.map((c) => c[0]), CFG.home) + "</select></label>" +
-        '<label>Ngày sinh (ngày / tháng / năm)<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px">' + dobSel() + "</div></label>" +
-        '<label>Tên đăng nhập<input id="ru" autocapitalize="none" spellcheck="false" placeholder="viết thường, không dấu"></label>' +
-        '<label>Mật khẩu<input id="r1" type="password" autocomplete="new-password" placeholder="Từ 6 ký tự"></label>' +
-        '<label>Nhập lại mật khẩu<input id="r2" type="password" autocomplete="new-password"></label>' +
-        '<div id="rerr" class="lerr" role="alert"></div><button class="btn" id="rb" style="width:100%" onclick="doReg()">Gửi đăng ký</button>' +
-        '<p class="mut" style="margin:12px 0 0">Đã có tài khoản? <a href="#" onclick="regBack();return false">Đăng nhập</a></p>') +
+      : !ORG.schools.length
+        ? '<div class="card" style="margin-top:12px"><p class="mut">Hệ thống chưa có trường nào. Liên hệ quản trị viên.</p></div>'
+        : '<label>Họ và tên<input id="rn" autocomplete="name"></label>' +
+          (one ? "" : '<label>Trường<select id="rsch" onchange="regSchool(this.value)">' + ORG.schools.map((x) => '<option value="' + x.id + '"' + (x.id == regSch ? " selected" : "") + ">" + x.name + "</option>").join("") + "</select></label>") +
+          '<label>Lớp<select id="rc">' + opt(cn, "") + "</select></label>" +
+          '<label>Ngày sinh (ngày / tháng / năm)<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px">' + dobSel() + "</div></label>" +
+          '<label>Tên đăng nhập<input id="ru" autocapitalize="none" spellcheck="false" placeholder="viết thường, không dấu"></label>' +
+          '<label>Mật khẩu<input id="r1" type="password" autocomplete="new-password" placeholder="Từ 6 ký tự"></label>' +
+          '<label>Nhập lại mật khẩu<input id="r2" type="password" autocomplete="new-password"></label>' +
+          '<div id="rerr" class="lerr" role="alert"></div><button class="btn" id="rb" style="width:100%" onclick="doReg()">Gửi đăng ký</button>' +
+          '<p class="mut" style="margin:12px 0 0">Đã có tài khoản? <a href="#" onclick="regBack();return false">Đăng nhập</a></p>') +
     "</div>";
 }
 window.regOpen = () => { landMode = false; regMode = true; render(); window.scrollTo(0, 0); };
@@ -257,10 +354,11 @@ window.goLand = () => { landMode = true; regMode = false; render(); window.scrol
 window.doReg = async () => {
   const g = (id) => document.getElementById(id).value.trim(),
     e = document.getElementById("rerr"),
-    n = clean(g("rn")), c = g("rc"), d = dobVal(),
+    n = clean(g("rn")), c = (document.getElementById("rc") || {}).value || "", d = dobVal(),
     u = g("ru").toLowerCase(),
     p = document.getElementById("r1").value;
   if (n.length < 5 || n.split(" ").length < 2) return (e.textContent = "Nhập đầy đủ họ và tên");
+  if (!c) return (e.textContent = "Trường này chưa có lớp để đăng ký. Liên hệ nhà trường.");
   if (!d || d > new Date().toISOString().slice(0, 10) || d < "2005-01-01") return (e.textContent = "Chọn đầy đủ ngày, tháng, năm sinh hợp lệ");
   if (!/^[a-z0-9._-]{3,20}$/.test(u) || u.indexOf("ph-") == 0)
     return (e.textContent = "Tên đăng nhập gồm 3 đến 20 ký tự: chữ thường không dấu, số, dấu . _ -");
@@ -269,7 +367,7 @@ window.doReg = async () => {
   const b = document.getElementById("rb");
   b.disabled = true;
   e.textContent = "";
-  const mk = (user) => sb.auth.signUp({ email: mailOf(user), password: p, options: { data: { username: user, name: n, class: c, dob: d } } });
+  const mk = (user) => sb.auth.signUp({ email: mailOf(user), password: p, options: { data: { username: user, name: n, class: c, school: regSch, dob: d } } });
   let r = await mk(u);
   if (r.error) {
     b.disabled = false;
@@ -298,8 +396,13 @@ render = function () {
   }
   const box = document.getElementById("roles");
   box.style.background = "none";
+  const sw =
+    U.r == "Quản trị viên (Admin)" && ORG.schools.length > 1
+      ? '<select aria-label="Chọn trường" onchange="pickSchool(this.value)" style="background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.45);max-width:190px;margin-right:10px">' +
+        ORG.schools.map((x) => '<option value="' + x.id + '"' + (x.id == CFG.schoolId ? " selected" : "") + ">" + x.name + "</option>").join("") + "</select>"
+      : "";
   box.innerHTML =
-    '<span style="color:#fff;font-size:13px;text-align:right"><b>' + U.n + '</b><br><span style="opacity:.75">' + U.r +
+    sw + '<span style="color:#fff;font-size:13px;text-align:right"><b>' + U.n + '</b><br><span style="opacity:.75">' + U.r +
     '</span></span><button class="btn alt" style="color:#fff;border-color:rgba(255,255,255,.45);margin-left:10px" onclick="logout()">Đăng xuất</button>';
   const gs = document.getElementById("gs");
   if (gs && U.r == "GV bộ môn") Array.from(gs.options || []).forEach((o) => { if (!U.subs.includes(o.value)) o.remove(); });
@@ -361,19 +464,21 @@ const acts = (a) =>
   (a.r == "GV chủ nhiệm" || a.r == "GV bộ môn" ? ' <button class="btn alt" onclick="setTeach(' + quote(a.u) + ')">Phân công dạy</button>' : "") +
   (isStaffRole(a.r) ? ' <button class="btn alt" onclick="delStaff(' + quote(a.u) + ')">' + (V.delAsk == a.u ? "Xác nhận xóa" : "Xóa") + "</button>" : "");
 V.users = () => {
-  const cl = CLASSES.map((c) => c[0]);
+  const cl = myClasses();
   if (!isAll(role)) V.ucl = U.c;
+  else if (!cl.includes(V.ucl)) V.ucl = cl[0] || "";
   const stuRows = PUPILS().filter((s) => s.c == V.ucl);
   const staffPart = isAll(role)
     ? '<h2>Tài khoản giáo viên và lãnh đạo</h2><p class="mut">Giáo viên không tự đăng ký. Tài khoản do ' + (isAdm() ? "Admin" : "Hiệu trưởng, Hiệu phó hoặc Admin") + " tạo.</p>" +
       '<div class="card"><b>Tạo tài khoản mới</b><div class="grid" style="margin-top:8px;align-items:start"><label>Họ và tên<input id="an"></label><label>Tên đăng nhập<input id="au" placeholder="viết thường, không dấu" autocapitalize="none"></label>' +
       '<label>Mật khẩu ban đầu<input id="ap" value="' + DEFPW + '"></label><label>Vai trò<select id="ar">' +
       opt(isAdm() ? ["Hiệu trưởng", "Hiệu phó", "GV chủ nhiệm", "GV bộ môn"] : ["GV chủ nhiệm", "GV bộ môn"]) + "</select></label>" +
+      (isAdm() ? '<label>Phân hiệu phụ trách (Hiệu trưởng, Hiệu phó)<select id="acm"><option value="">Cả trường</option>' + ORG.campuses.filter((c) => c.school_id == CFG.schoolId).map((c) => '<option value="' + c.id + '">' + c.name + "</option>").join("") + "</select></label>" : "") +
       '<label>Lớp chủ nhiệm (chỉ GVCN)<select id="ac">' + opt(cl) + '</select></label><div class="fld"><span>Môn dạy (GV bộ môn bắt buộc)</span>' + msHtml("as", SUBS, "Không dạy môn nào") + "</div>" +
       '<div class="fld"><span>Các lớp dạy (nếu có dạy môn)</span>' + msHtml("acs", cl, "Chưa chọn lớp") + "</div></div>" +
       '<div class="row" style="margin-top:8px"><button class="btn" id="ab" onclick="addStaff()">Tạo tài khoản</button><span id="aerr" class="lerr" role="alert"></span></div></div>' +
       '<div class="card wrap" style="margin-top:12px"><table><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Phụ trách</th><th>Trạng thái</th><th></th></tr>' +
-      STAFF().map((a) => "<tr><td>" + a.n + "</td><td>" + a.u + "</td><td>" + a.r + "</td><td>" + (a.r == "GV chủ nhiệm" ? "Chủ nhiệm " + a.c + (a.sub ? " · dạy " + a.sub + " ở " + (a.cs || []).join(", ") : " · không dạy môn") : a.r == "GV bộ môn" ? a.sub + ": " + (a.cs || []).join(", ") : "–") +
+      STAFF().map((a) => "<tr><td>" + a.n + "</td><td>" + a.u + "</td><td>" + a.r + "</td><td>" + (a.r == "GV chủ nhiệm" ? "Chủ nhiệm " + a.c + (a.sub ? " · dạy " + a.sub + " ở " + (a.cs || []).join(", ") : " · không dạy môn") : a.r == "GV bộ môn" ? a.sub + ": " + (a.cs || []).join(", ") : a.r == "Hiệu trưởng" || a.r == "Hiệu phó" ? (a.cm ? "Phân hiệu " + cmName(a.cm) : "Cả trường") : "–") +
         '</td><td><span class="tag ' + (a.lock ? "t-b" : "t-ok") + '">' + (a.lock ? "Đã khóa" : "Hoạt động") + "</span></td><td>" + (canManage(a) ? acts(a) : '<span class="mut">Không có quyền</span>') + "</td></tr>").join("") + "</table></div>"
     : "";
   return (
@@ -392,6 +497,8 @@ V.users = () => {
   );
 };
 const refresh = async () => { await flush(); await loadDir(); await loadData(); loadClass(CFG.cls); render(); };
+// Sau khi đổi cơ cấu (thêm hoặc xóa phân hiệu, lớp): tải lại cây tổ chức
+const refreshOrg = async () => { await flush(); await loadOrg(); useSchool(CFG.schoolId); await loadDir(); await loadData(); loadClass(CFG.cls || CFG.home); render(); };
 window.setUcl = (c) => { V.ucl = c; render(); };
 window.resetPw = async (u) => { if (await rpc("reset_password", { p_username: u, p_pw: DEFPW })) { V.logs.unshift(U.n + " đặt lại mật khẩu " + u); toast("Đã đặt lại mật khẩu về " + DEFPW); } };
 window.lockU = async (u) => {
@@ -410,6 +517,8 @@ window.addStaff = async () => {
   if (!n) return (e.textContent = "Nhập họ và tên");
   if (!/^[a-z0-9._-]{3,20}$/.test(u) || u.indexOf("ph-") == 0) return (e.textContent = "Tên đăng nhập gồm 3 đến 20 ký tự: chữ thường không dấu, số, dấu . _ -");
   if (p.length < 6) return (e.textContent = "Mật khẩu cần từ 6 ký tự");
+  if (!CFG.schoolId) return (e.textContent = "Chưa có trường. Tạo trường ở tab Cơ cấu trường.");
+  if (r == "GV chủ nhiệm" && !g("ac").value) return (e.textContent = "Trường chưa có lớp để làm chủ nhiệm");
   const subs = ["GV chủ nhiệm", "GV bộ môn"].includes(r) ? msVal("as") : [];
   let cs = msVal("acs");
   if (r == "GV bộ môn" && !subs.length) return (e.textContent = "Giáo viên bộ môn cần chọn ít nhất một môn dạy");
@@ -421,7 +530,7 @@ window.addStaff = async () => {
   e.textContent = "";
   const s = await sb2.auth.signUp({ email: mailOf(u), password: p, options: { data: { username: u, name: n } } });
   if (s.error) { g("ab").disabled = false; return (e.textContent = /already|registered/i.test(s.error.message) ? "Tên đăng nhập đã tồn tại" : s.error.message); }
-  const ok = await rpc("make_staff", { p_username: u, p_name: n, p_role: r, p_class: g("ac").value, p_sub: subs.join(","), p_classes: subs.length ? cs : [] });
+  const ok = await rpc("make_staff", { p_username: u, p_name: n, p_role: r, p_class: g("ac").value, p_sub: subs.join(","), p_classes: subs.length ? cs : [], p_school: CFG.schoolId, p_campus: g("acm") && g("acm").value ? g("acm").value : null });
   if (ok) { V.logs.unshift(U.n + " tạo tài khoản " + u + " (" + r + ")"); await refresh(); toast("Đã tạo tài khoản " + u); }
   else g("ab").disabled = false;
 };
@@ -466,6 +575,8 @@ V.grades = function () {
   const f = V[k];
   V[k] = function () {
     if (D.length) return f();
+    if (!CLASSES.length)
+      return '<h2>Trường chưa có lớp</h2><div class="card"><p class="mut">Admin hoặc Hiệu trưởng tạo phân hiệu và lớp ở tab "Cơ cấu trường".</p></div>';
     return (
       (myClasses().length > 1 && CLSTABS.includes(k) ? clsBar() : "") +
       '<h2>Lớp ' + CFG.cls + ' chưa có học sinh</h2><div class="card"><p class="mut">Học sinh bấm "Đăng ký tài khoản học sinh" ở màn hình đăng nhập, giáo viên chủ nhiệm duyệt ở tab "Duyệt đăng ký". Sau khi được duyệt, học sinh xuất hiện ở đây.</p></div>'

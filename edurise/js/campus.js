@@ -21,7 +21,7 @@ R["Tổ trưởng"] = {
 };
 const canMark = (i) =>
   can("a") &&
-  (role != "Tổ trưởng" || i % 4 == myTo) &&
+  (role != "Tổ trưởng" || sqOf(D[i]) == myTo) &&
   (role != "GV chủ nhiệm" || !U || CFG.cls == U.c);
 const markMsg = () =>
   role == "GV chủ nhiệm"
@@ -75,7 +75,7 @@ const clsBar = () =>
     )
     .join("") +
   '</select></label><span class="mut">GVCN: ' +
-  CFG.gvcn +
+  (CFG.gvcn || "chưa phân công") +
   "</span></div>";
 const toBar = () =>
   '<div class="row"><label>Bạn là tổ trưởng tổ <select onchange="pickTo(+this.value)">' +
@@ -102,7 +102,7 @@ V.squad = () =>
   '</h2><div class="grid">' +
   [0, 1, 2, 3]
     .map((t) => {
-      const m = D.filter((s) => s.id % 4 == t);
+      const m = D.filter((s) => sqOf(s) == t);
       if (!m.length)
         return '<div class="card"><b>Tổ ' + (t + 1) + '</b><div class="mut">Chưa có thành viên</div></div>';
       const a = m.reduce((x, s) => x + gpa(s), 0) / m.length,
@@ -116,7 +116,7 @@ V.squad = () =>
         "</b>" +
         (mine ? ' <span class="tag t-w">Tổ của bạn</span>' : "") +
         '<div class="mut">Tổ trưởng: ' +
-        m[0].name +
+        leaderOf(t, m).name +
         '</div><div class="big">' +
         a.toFixed(2) +
         '</div><div class="mut">Điểm TB tổ · vắng không phép: ' +
@@ -124,13 +124,19 @@ V.squad = () =>
         "</div>" +
         m
           .map(
-            (s, i) =>
+            (s) =>
               "<div>" +
-              (i == 0 ? "★ " : "") +
+              (s === leaderOf(t, m) ? "★ " : "") +
               s.name +
               ' <span class="mut">' +
               gpa(s).toFixed(1) +
-              "</span></div>",
+              "</span>" +
+              (canAssign()
+                ? ' <select aria-label="Chuyển tổ ' + s.name + '" onchange="setSquad(' + s.id + ',+this.value)">' +
+                  [0, 1, 2, 3].map((k) => '<option value="' + k + '"' + (k == t ? " selected" : "") + ">Tổ " + (k + 1) + "</option>").join("") +
+                  "</select>"
+                : "") +
+              "</div>",
           )
           .join("") +
         '<div class="row" style="margin-top:8px"><button class="btn alt" onclick="toast(\'Đã nhắc nhở Tổ ' +
@@ -143,53 +149,40 @@ V.squad = () =>
 
 // Màn hình toàn trường: danh sách tất cả các lớp (Hiệu trưởng, Hiệu phó, Admin)
 V.school = () => {
-  const L = CLASSES.map(([c, g], ci) => {
+  const mine = myClasses();
+  const L = CLASSES.filter((c) => mine.includes(c[0])).map(([c, g, , cp, lv]) => {
+    const ci = CLASSES.findIndex((x) => x[0] == c);
     if (!STORE[c]) STORE[c] = initClass(ci);
     const d = STORE[c];
     return {
       c,
-      g,
+      g: g || "Chưa phân công",
+      cp,
+      lv,
       n: d.length,
       av: d.length ? d.reduce((a, s) => a + gpa(s), 0) / d.length : 0,
       att: d.length ? attRate(d) : 100,
       rk: d.filter((s) => risk(s).score >= 50).length,
     };
-  });
+  }).sort((a, b) => (a.cp || "").localeCompare(b.cp || "") || a.lv - b.lv || a.c.localeCompare(b.c));
   const tot = L.reduce((a, c) => a + c.n, 0),
     avg = tot ? L.reduce((a, c) => a + c.av * c.n, 0) / tot : 0;
+  if (!L.length)
+    return '<h2>Toàn trường</h2><div class="card mut">Trường chưa có lớp nào. Vào tab "Cơ cấu trường" để tạo phân hiệu và lớp.</div>';
   return (
-    "<h2>Toàn trường: " +
-    L.length +
+    "<h2>" + CFG.school + ": " + L.length +
     ' lớp</h2><div class="grid">' +
-    '<div class="card"><div class="mut">Tổng học sinh</div><div class="big">' +
-    tot +
-    "</div></div>" +
-    '<div class="card"><div class="mut">Điểm TB toàn trường</div><div class="big">' +
-    avg.toFixed(2) +
-    "</div></div>" +
+    '<div class="card"><div class="mut">Tổng học sinh</div><div class="big">' + tot + "</div></div>" +
+    '<div class="card"><div class="mut">Điểm TB</div><div class="big">' + avg.toFixed(2) + "</div></div>" +
     '<div class="card"><div class="mut">Học sinh nguy cơ cao</div><div class="big" style="color:var(--r)">' +
-    L.reduce((a, c) => a + c.rk, 0) +
-    "</div></div></div>" +
-    '<div class="card wrap" style="margin-top:12px"><table><tr><th>Lớp</th><th>GVCN</th><th>Sĩ số</th><th>Điểm TB</th><th>Chuyên cần tháng này</th><th>Nguy cơ cao</th><th></th></tr>' +
+    L.reduce((a, c) => a + c.rk, 0) + "</div></div></div>" +
+    '<div class="card wrap" style="margin-top:12px"><table><tr><th>Phân hiệu</th><th>Khối</th><th>Lớp</th><th>GVCN</th><th>Sĩ số</th><th>Điểm TB</th><th>Chuyên cần tháng này</th><th>Nguy cơ cao</th><th></th></tr>' +
     L.map(
       (c) =>
-        "<tr><td><b>" +
-        c.c +
-        "</b></td><td>" +
-        c.g +
-        "</td><td>" +
-        c.n +
-        "</td><td>" +
-        c.av.toFixed(2) +
-        "</td><td>" +
-        c.att.toFixed(0) +
-        '%</td><td><span class="tag ' +
-        (c.rk >= 3 ? "t-b" : c.rk >= 1 ? "t-w" : "t-ok") +
-        '">' +
-        c.rk +
-        '</span></td><td><button class="btn alt" onclick="openCls(\'' +
-        c.c +
-        "')\">Xem lớp</button></td></tr>",
+        "<tr><td>" + c.cp + "</td><td>" + c.lv + "</td><td><b>" + c.c + "</b></td><td>" + c.g + "</td><td>" + c.n + "</td><td>" +
+        c.av.toFixed(2) + "</td><td>" + c.att.toFixed(0) + '%</td><td><span class="tag ' +
+        (c.rk >= 3 ? "t-b" : c.rk >= 1 ? "t-w" : "t-ok") + '">' + c.rk +
+        '</span></td><td><button class="btn alt" onclick="openCls(\'' + c.c + "')\">Xem lớp</button></td></tr>",
     ).join("") +
     "</table></div>"
   );
@@ -206,7 +199,7 @@ Object.keys(V).forEach((k) => {
       pre += toBar();
     if (role == "Tổ trưởng" && k == "att") {
       const keep = D;
-      D = D.filter((s) => s.id % 4 == myTo); // chỉ hiện thành viên tổ mình
+      D = D.filter((s) => sqOf(s) == myTo); // chỉ hiện thành viên tổ mình
       try {
         return pre + f();
       } finally {

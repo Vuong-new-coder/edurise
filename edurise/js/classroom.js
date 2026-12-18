@@ -17,6 +17,18 @@ const DUTIES = [
 const canAssign = () =>
   role == "Quản trị viên (Admin)" || (role == "GV chủ nhiệm" && !!U && CFG.cls == U.c);
 
+// Chuyển học sinh sang tổ khác (GVCN hoặc Admin). Nếu em đang là tổ trưởng thì thôi chức tổ trưởng.
+window.setSquad = (i, t) => {
+  if (!canAssign()) return toast("Chỉ giáo viên chủ nhiệm của lớp này được chuyển tổ");
+  const st = D[+i];
+  if (!st || ![0, 1, 2, 3].includes(+t)) return;
+  st.sq = +t;
+  if (/^Tổ trưởng tổ /.test(st.duty || "")) delete st.duty;
+  save();
+  render();
+  toast("Đã chuyển " + st.name + " sang tổ " + (+t + 1));
+};
+
 // Em đang làm tổ trưởng của tổ t. Chưa phân công thì tạm lấy em đầu tiên của tổ.
 window.leaderOf = (t, members) => members.find((s) => s.duty === "Tổ trưởng tổ " + (t + 1)) || members[0];
 
@@ -24,7 +36,7 @@ window.setDuty = (i, v) => {
   if (!canAssign()) return toast("Chỉ giáo viên chủ nhiệm của lớp này được phân công");
   const d = DUTIES[i],
     key = d[0];
-  if (v !== "" && d[2] !== undefined && D[+v] && D[+v].id % 4 !== d[2])
+  if (v !== "" && d[2] !== undefined && D[+v] && sqOf(D[+v]) !== d[2])
     return toast("Em này không thuộc tổ " + (d[2] + 1));
   D.forEach((s) => {
     if (s.duty == key) delete s.duty; // bỏ người đang giữ chức vụ này
@@ -60,7 +72,7 @@ V.duty = () => {
   const as = canAssign(),
     row = (p, i) => {
       const h = D.find((s) => s.duty == p[0]),
-        pool = D.filter((s) => p[2] === undefined || s.id % 4 === p[2]);
+        pool = D.filter((s) => p[2] === undefined || sqOf(s) === p[2]);
       return (
         '<div class="rank"><b style="width:140px">' + p[0] + '</b><span style="flex:1">' +
         (as

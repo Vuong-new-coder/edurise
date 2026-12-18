@@ -1,18 +1,8 @@
-/* Danh sách lớp (9A1 đến 9I1). Muốn thêm lớp thì thêm vào CLASSES. Mỗi lớp chia thành 4 tổ. */
+/* Danh sách lớp được tải từ Supabase (bảng classes) lúc khởi động, xem auth.js. Muốn thêm lớp: tab "Cơ cấu trường".
+   Mỗi phần tử: [tên lớp, GVCN, id lớp (uuid), tên phân hiệu, khối, id phân hiệu]. Tên lớp không trùng trong một trường. */
 const SUBS = ["Toán", "Ngữ văn", "Tiếng Anh", "KHTN", "Lịch sử và Địa lí"];
 const DAYS = 20;
-// [tên lớp, giáo viên chủ nhiệm]
-const CLASSES = [
-  ["9A1", "NoData"],
-  ["9B1", "NoData"],
-  ["9C1", "NoData"],
-  ["9D1", "NoData"],
-  ["9E1", "NoData"],
-  ["9F1", "NoData"],
-  ["9G1", "NoData"],
-  ["9H1", "NoData"],
-  ["9I1", "NoData"],
-];
+const CLASSES = [];
 const HO = [
   "Nguyễn",
   "Trần",
@@ -66,7 +56,7 @@ let seed = 7;
 const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
 const q = (v) => Math.round(Math.min(10, Math.max(0, v)) * 2) / 2;
 
-// Sinh dữ liệu 12 học sinh cho lớp thứ ci. Tổ của học sinh = id % 4
+// Sinh dữ liệu 12 học sinh mẫu (chỉ dùng khi không có Supabase). Tổ của học sinh: st.sq, mặc định id % 4
 function gen(ci) {
   seed = 7 + ci * 131;
   return Array.from({ length: 12 }, (_, i) => {
@@ -117,9 +107,16 @@ let save = () => {
 };
 // Chuyển sang xem một lớp: D trỏ tới dữ liệu lớp đó
 function loadClass(c) {
+  if (!CLASSES.length) {
+    // Chưa có lớp nào trong trường này
+    D = [];
+    CFG.cls = "";
+    CFG.gvcn = "";
+    return;
+  }
   let ci = CLASSES.findIndex((x) => x[0] == c);
   if (ci < 0) {
-    ci = 0; // lớp không có trong danh sách (ví dụ đã bị xóa khỏi CLASSES): dùng lớp đầu tiên
+    ci = 0; // lớp không có trong danh sách (ví dụ đã bị xóa): dùng lớp đầu tiên
     c = CLASSES[0][0];
   }
   if (!STORE[c]) STORE[c] = initClass(ci);
