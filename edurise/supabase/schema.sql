@@ -51,6 +51,7 @@ create table if not exists public.profiles (
 alter table public.profiles add column if not exists school_id uuid references public.schools(id) on delete set null;
 alter table public.profiles add column if not exists campus_id uuid references public.campuses(id) on delete set null; -- học sinh/GVCN: phân hiệu của lớp; Hiệu trưởng/Hiệu phó: nếu có thì chỉ quản lý phân hiệu này
 alter table public.profiles add column if not exists class_id  uuid references public.classes(id)  on delete set null;
+alter table public.profiles add column if not exists requested text; -- giáo viên/cán bộ tự đăng ký: chức vụ, môn, lớp đề nghị (chỉ để Admin tham khảo)
 create index if not exists profiles_school_idx on public.profiles(school_id);
 create index if not exists profiles_class_idx on public.profiles(class_id);
 
@@ -259,14 +260,17 @@ begin
     select * into k from classes where school_id = sch and name = cn;
     if not found then raise exception 'Lớp không tồn tại'; end if;
   end if;
-  insert into profiles(id, username, name, role, school_id, class_id, dob, phone, status)
+  if m->>'kind' = 'staff' and sch is null then raise exception 'Hãy chọn trường'; end if;
+  insert into profiles(id, username, name, role, school_id, class_id, dob, phone, status, requested)
   values (new.id, u,
     left(coalesce(nullif(regexp_replace(coalesce(m->>'name',''), '[<>&"''`]', '', 'g'), ''), u), 60),
-    case when u like 'ph-%' then 'Phụ huynh' else 'Học sinh' end,
+    -- 'Chờ phân quyền' là vai trò tạm, chưa có quyền gì: giáo viên/cán bộ tự đăng ký, Admin gán vai trò thật bằng make_staff
+    case when u like 'ph-%' then 'Phụ huynh' when m->>'kind' = 'staff' then 'Chờ phân quyền' else 'Học sinh' end,
     sch, k.id,
     case when m->>'dob' ~ '^\d{4}-\d{2}-\d{2}$' then (m->>'dob')::date end,
     left(regexp_replace(coalesce(m->>'phone',''), '[^0-9]', '', 'g'), 11),
-    'pending');
+    'pending',
+    case when m->>'kind' = 'staff' then nullif(left(regexp_replace(coalesce(m->>'request',''), '[<>&"''`]', '', 'g'), 120), '') end);
   return new;
 end $$;
 drop trigger if exists on_auth_user_created on auth.users;
@@ -343,13 +347,16 @@ declare p public.profiles; m public.profiles; sch uuid; k public.classes; cl tex
 begin
   select * into m from public.me();
   select * into p from profiles where username = p_username;
-  if not found or p.role <> 'Học sinh' or p.status <> 'pending' then raise exception 'Tài khoản không hợp lệ'; end if;
+  if not found or p.role not in ('Học sinh','Chờ phân quyền') or p.status <> 'pending' then raise exception 'Tài khoản không hợp lệ'; end if;
   if not coalesce(m.role = 'Quản trị viên (Admin)' and p_role in ('Hiệu trưởng','Hiệu phó','GV chủ nhiệm','GV bộ môn')
        or m.role in ('Hiệu trưởng','Hiệu phó') and p_role in ('GV chủ nhiệm','GV bộ môn'), false) then
     raise exception 'Không có quyền tạo vai trò này';
   end if;
   sch := case when m.role = 'Quản trị viên (Admin)' then p_school else m.school_id end;
   if sch is null or not exists (select 1 from schools where id = sch) then raise exception 'Hãy chọn trường'; end if;
+  if p.role = 'Chờ phân quyền' and m.role <> 'Quản trị viên (Admin)' and p.school_id is distinct from sch then
+    raise exception 'Tài khoản đăng ký ở trường khác';
+  end if;
   if p_role = 'GV bộ môn' and coalesce(p_sub,'') = '' then raise exception 'Giáo viên bộ môn cần có môn dạy'; end if;
   if p_role = 'GV chủ nhiệm' then
     select * into k from classes where school_id = sch and name = upper(regexp_replace(coalesce(p_class,''), '[^0-9A-Za-z]', '', 'g'));
@@ -393,6 +400,37 @@ begin
     sub = nullif(left(regexp_replace(coalesce(p_sub,''),'[<>&"''`]','','g'), 120), ''),
     classes = case when nullif(p_sub,'') is not null then cl else null end
   where id = p.id;
+end $$;
+
+-- Từ chối giáo viên/cán bộ tự đăng ký (Admin, hoặc Hiệu trưởng/Hiệu phó cùng trường)
+create or replace function public.reject_staff(p_username text) returns void
+language plpgsql security definer set search_path = public as $$
+declare p public.profiles; m public.profiles;
+begin
+  select * into m from public.me();
+  select * into p from profiles where username = p_username and role = 'Chờ phân quyền' and status = 'pending';
+  if not found then raise exception 'Không tìm thấy đăng ký'; end if;
+  if not coalesce(m.role = 'Quản trị viên (Admin)' or (m.role in ('Hiệu trưởng','Hiệu phó') and m.school_id = p.school_id), false) then
+    raise exception 'Không có quyền';
+  end if;
+  update profiles set status = 'rejected' where id = p.id;
+end $$;
+
+-- Email đăng nhập của một tài khoản, để gửi link đặt lại mật khẩu. Chỉ người có quyền quản lý tài khoản đó mới xem được.
+create or replace function public.user_email(p_username text) returns text
+language plpgsql security definer set search_path = public, auth as $$
+declare m public.profiles; t public.profiles; e text;
+begin
+  select * into m from public.me();
+  select * into t from profiles where username = p_username;
+  if m.id is null or t.id is null then raise exception 'Không tìm thấy tài khoản'; end if;
+  if m.id = t.id then raise exception 'Hãy dùng mục Quên mật khẩu hoặc Mật khẩu của tôi'; end if;
+  if public.can_manage(t)
+     or (t.role = 'Chờ phân quyền' and m.role in ('Hiệu trưởng','Hiệu phó') and m.school_id = t.school_id) then
+    select email into e from auth.users where id = t.id;
+    return e;
+  end if;
+  raise exception 'Không có quyền';
 end $$;
 
 -- ---------- 8. Quản lý cơ cấu: trường, phân hiệu, khối, lớp ----------

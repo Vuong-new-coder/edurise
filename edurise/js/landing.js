@@ -30,6 +30,6 @@ function landScreen() {
     '<section class="lp-feats lp-wrap">' + feats.map((f) => "<div>" + lpIc(f[0]) + "<b>" + f[1] + "</b><span>" + f[2] + "</span></div>").join("") + "</section>" +
     '<section class="lp-wrap lp-sec"><h2>Mỗi người thấy đúng phần của mình</h2><div class="lp-who">' + who.map((w) => "<div><h3>" + w[0] + "</h3><p>" + w[1] + "</p></div>").join("") + "</div></section>" +
     '<section class="lp-wrap lp-sec"><h2>Em chăm chỉ được ghi nhận</h2><p class="mut lp-lead">Tick hiện cạnh tên em trong sổ điểm, điểm danh và bảng thi đua.</p>' + tickLegend() + "</section>" +
-    '<section class="lp-wrap lp-end"><h2>Bắt đầu với lớp của bạn</h2><p class="mut">Học sinh tự đăng ký, giáo viên chủ nhiệm duyệt. Tài khoản giáo viên do nhà trường tạo.</p><div class="lp-act">' + btns + "</div></section>" +
+    '<section class="lp-wrap lp-end"><h2>Bắt đầu với lớp của bạn</h2><p class="mut">Học sinh tự đăng ký, giáo viên chủ nhiệm duyệt. Giáo viên và cán bộ cũng tự đăng ký, quản trị viên phân quyền.</p><div class="lp-act">' + btns + "</div></section>" +
     '<footer class="lp-wrap lp-foot mut">' + CFG.school + " · " + CFG.term + "</footer></div>";
 }
