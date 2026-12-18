@@ -92,7 +92,7 @@ const setSchoolLabel = () => {
 };
 async function loadOrg() {
   const q = (t, c) => sb.from(t).select(c).order("name");
-  const [s, c, k] = await Promise.all([q("schools", "id,name,code"), q("campuses", "id,school_id,name"), q("classes", "id,school_id,campus_id,name,grades(level)")]);
+  const [s, c, k] = await Promise.all([q("schools", "id,name,code"), q("campuses", "id,school_id,name,no"), q("classes", "id,school_id,campus_id,name,grades(level)")]);
   ORG = {
     schools: (s.data || []).map((x) => ({ ...x, name: clean(x.name) })),
     campuses: (c.data || []).map((x) => ({ ...x, name: clean(x.name) })),
