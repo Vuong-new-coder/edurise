@@ -18,7 +18,7 @@ V.org = () => {
           const mine = cls.filter((k) => k.campus_id == cp.id),
             levels = [...new Set(mine.map((k) => k.level))].sort((a, b) => a - b);
           return (
-            '<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Phân hiệu: ' + cp.name + '</b><span class="mut">' + mine.length + " lớp</span>" +
+            '<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Phân hiệu ' + (cp.no || '') + ': ' + cp.name + '</b><span class="mut">' + mine.length + " lớp</span>" +
             (can && !mine.length ? '<button class="btn alt" onclick="orgDelCampus(' + quote(cp.id) + ')">' + (V.delAsk == cp.id ? "Xác nhận xóa" : "Xóa phân hiệu") + "</button>" : "") +
             "</div>" +
             (levels.length
@@ -48,7 +48,7 @@ V.org = () => {
     : '<div class="card mut" style="margin-top:12px">Trường chưa có phân hiệu.</div>';
   return (
     "<h2>Cơ cấu trường: " + CFG.school + "</h2>" +
-    '<p class="mut">Trường → Phân hiệu → Khối → Lớp → Tổ → Thành viên. Tổ và thành viên quản lý ở tab "Tổ học tập" của từng lớp. Tên lớp không được trùng trong cùng một trường.</p>' +
+    '<p class="mut">Trường → Phân hiệu → Khối → Lớp → Tổ → Thành viên. Tổ và thành viên quản lý ở tab "Tổ học tập" của từng lớp. Tên lớp không được trùng trong cùng một trường. Khi tạo lớp, hệ thống tự thêm số phân hiệu vào sau tên lớp: nhập 9A ở phân hiệu 2 sẽ thành 9A2.</p>' +
     (isSysAdmin()
       ? '<div class="card"><b>Thêm trường mới</b><div class="row" style="margin-top:8px"><input id="osn" placeholder="Tên trường" style="flex:1;min-width:200px"><input id="osc" placeholder="Mã trường, ví dụ TV3" style="width:170px" autocapitalize="characters"><button class="btn" onclick="orgAddSchool()">Tạo trường</button></div></div>'
       : "") +
@@ -56,9 +56,9 @@ V.org = () => {
       ? '<div class="card" style="margin-top:12px"><b>Thêm phân hiệu</b><div class="row" style="margin-top:8px"><input id="ocn" placeholder="Tên phân hiệu" style="flex:1;min-width:200px"><button class="btn" onclick="orgAddCampus()">Tạo phân hiệu</button></div></div>' +
         (cps.length
           ? '<div class="card" style="margin-top:12px"><b>Thêm lớp</b><div class="row" style="margin-top:8px"><label>Phân hiệu <select id="olc">' +
-            cps.map((c) => '<option value="' + c.id + '">' + c.name + "</option>").join("") +
+            cps.map((c) => '<option value="' + c.id + '">' + (c.no ? c.no + " – " : "") + c.name + "</option>").join("") +
             '</select></label><label>Khối <select id="oll">' + lv.map((l) => "<option" + (l == 9 ? " selected" : "") + ">" + l + "</option>").join("") +
-            '</select></label><input id="oln" placeholder="Tên lớp, ví dụ 9A1" style="width:170px"><button class="btn" onclick="orgAddClass()">Tạo lớp</button></div></div>'
+            '</select></label><input id="oln" placeholder="Tên lớp, ví dụ 9A" style="width:170px"><button class="btn" onclick="orgAddClass()">Tạo lớp</button></div></div>'
           : "")
       : '<p class="mut">Bạn chỉ xem cơ cấu. Admin hoặc Hiệu trưởng cấp trường được thêm, xóa.</p>') +
     '<div id="oerr" class="lerr" role="alert"></div>' + tree
@@ -90,9 +90,13 @@ window.orgAddCampus = () => {
   return orgDo("create_campus", { p_school: CFG.schoolId, p_name: n }, "tạo phân hiệu " + n);
 };
 window.orgAddClass = () => {
-  const n = orgVal("oln").toUpperCase();
-  if (!/^[0-9A-Z]{1,8}$/.test(n)) return toast("Tên lớp gồm 1 đến 8 chữ cái hoặc số, ví dụ 9A1");
-  return orgDo("create_class", { p_campus: orgVal("olc"), p_level: +orgVal("oll"), p_name: n }, "tạo lớp " + n);
+  const b = orgVal("oln").toUpperCase(),
+    cp = ORG.campuses.find((c) => c.id == orgVal("olc"));
+  if (!cp || !cp.no) return toast("Chưa có số phân hiệu, hãy chạy SQL cập nhật và tải lại trang");
+  if (!/^[0-9A-Z]{0,5}[A-Z]$/.test(b))
+    return toast("Tên lớp gồm chữ và số, kết thúc bằng chữ cái, ví dụ 9A (số phân hiệu tự thêm vào sau)");
+  const n = b + cp.no;
+  return orgDo("create_class", { p_campus: cp.id, p_level: +orgVal("oll"), p_name: n }, "tạo lớp " + n);
 };
 window.orgDelClass = (id) => {
   const k = ORG.classes.find((x) => x.id == id);
