@@ -236,7 +236,7 @@ create policy p_sel on public.profiles for select to authenticated using (
      or (m.school_id is not null and m.school_id = profiles.school_id and (
            profiles.role not in ('Học sinh','Phụ huynh')
         or (m.role in ('Hiệu trưởng','Hiệu phó') and (m.campus_id is null or m.campus_id = profiles.campus_id))
-        or (m.role = 'GV chủ nhiệm' and m.class_id = profiles.class_id))));
+        or (m.role = 'GV chủ nhiệm' and m.class_id = profiles.class_id)))));
 -- Không có policy insert/update/delete cho profiles: chỉ đi qua trigger và các hàm bên dưới.
 
 create policy c_sel on public.class_data for select to authenticated using (public.can_see_class(class_id));
@@ -308,7 +308,8 @@ begin
 end $$;
 
 create or replace function public.set_locked(p_username text, p_locked boolean) returns void
-language plpgsql security definer set search_path = public as $$declare p public.profiles;
+language plpgsql security definer set search_path = public as $$
+declare p public.profiles;
 begin
   select * into p from profiles where username = p_username;
   if not found or not public.can_manage(p) then raise exception 'Không có quyền'; end if;
@@ -316,7 +317,8 @@ begin
 end $$;
 
 create or replace function public.reset_password(p_username text, p_pw text) returns void
-language plpgsql security definer set search_path = public as $$declare p public.profiles;
+language plpgsql security definer set search_path = public as $$
+declare p public.profiles;
 begin
   if length(coalesce(p_pw,'')) < 6 then raise exception 'Mật khẩu cần từ 6 ký tự'; end if;
   select * into p from profiles where username = p_username;
@@ -326,7 +328,8 @@ begin
 end $$;
 
 create or replace function public.delete_account(p_username text) returns void
-language plpgsql security definer set search_path = public as $$declare p public.profiles;
+language plpgsql security definer set search_path = public as $$
+declare p public.profiles;
 begin
   select * into p from profiles where username = p_username;
   if not found or not public.can_manage(p) then raise exception 'Không có quyền'; end if;

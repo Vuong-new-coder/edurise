@@ -326,7 +326,13 @@ window.doLogin = async () => {
     e = document.getElementById("lerr");
   b.disabled = true;
   e.textContent = "";
-  const err = await tryLogin(document.getElementById("lu").value, document.getElementById("lp").value);
+  let err = "";
+  try {
+    err = await tryLogin(document.getElementById("lu").value, document.getElementById("lp").value);
+  } catch (ex) {
+    console.error(ex);
+    err = "Lỗi khi vào hệ thống: " + (ex.message || ex);
+  }
   b.disabled = false;
   if (err) e.textContent = err;
   else render();

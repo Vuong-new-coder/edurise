@@ -255,3 +255,20 @@ const tick = (st) => { const l = tickLevel(st); return l ? tickSvg(l) : ""; };
 const tickLegend = () =>
   '<div class="card legend"><b>Tick xác nhận</b>' +
   [1, 2, 3].map((l) => '<div class="lg">' + tickSvg(l) + "<span><b>" + TICKS[l].t + "</b><br><span class=\"mut\">" + TICKS[l].d + "</span></span></div>").join("") + "</div>";
+
+// Tổ của học sinh: st.sq (0 đến 3), mặc định theo id
+const sqOf = (st) => (st && [0, 1, 2, 3].includes(+st.sq) ? +st.sq : ((st && +st.id) || 0) % 4);
+
+// Ngày học trong tuần (dùng STUDY ở trên)
+const isStudyDay = (dt) => STUDY.includes(dt.getDay());
+
+// Làm sạch dữ liệu 1 học sinh khi tải từ máy chủ
+function sanitizeStudent(st, i) {
+  if (typeof st.id !== "number") st.id = i;
+  st.name = String(st.name || "").replace(/[<>&"'`]/g, "");
+  st.xp = Number.isFinite(+st.xp) ? +st.xp : 0;
+  if (st.sq !== undefined && ![0, 1, 2, 3].includes(+st.sq)) delete st.sq;
+  fixSc(st); // bổ sung ô điểm cho môn còn thiếu
+  attOf(st); // chuyển dữ liệu điểm danh cũ sang kiểu theo tháng
+  return st;
+}
