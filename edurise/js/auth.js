@@ -11,7 +11,9 @@ const mailOf = (u) => {
   return i > 0 ? b.slice(0, i) + "+" + u + b.slice(i) : u + MAIL_OLD;
 };
 async function signIn(u, p) {
-  if (u.indexOf("@") > 0) return sb.auth.signInWithPassword({ email: u, password: p }); // học sinh, phụ huynh: email thật
+  if (u.indexOf("@") > 0) return sb.auth.signInWithPassword({ email: u, password: p }); // email thật
+  const { data: em } = await sb.rpc("login_email", { p_username: u }); // tên đăng nhập -> email (cần chạy schema.sql mới)
+  if (em) return sb.auth.signInWithPassword({ email: em, password: p });
   let r = await sb.auth.signInWithPassword({ email: mailOf(u), password: p });
   if (r.error && CFG.mailBase) r = await sb.auth.signInWithPassword({ email: u + MAIL_OLD, password: p });
   return r;
@@ -37,6 +39,14 @@ const dobVal = () => {
   return t.getFullYear() == yy && t.getMonth() == mm - 1 && t.getDate() == dd ? yy + "-" + pad2(mm) + "-" + pad2(dd) : "";
 };
 const quote = (u) => "'" + u + "'"; // tên đăng nhập chỉ gồm a-z, 0-9, . _ - nên đặt trong dấu nháy đơn là an toàn
+// Kiểm tra tên đăng nhập lúc đăng ký: trả về chuỗi lỗi, hoặc "" nếu hợp lệ và còn trống
+async function userCheck(u) {
+  if (!/^[a-z0-9._-]{3,20}$/.test(u)) return "Tên đăng nhập gồm 3 đến 20 ký tự: chữ thường không dấu, số, dấu . _ -";
+  if (u.indexOf("ph-") == 0) return 'Tên đăng nhập không được bắt đầu bằng "ph-"';
+  const { data, error } = await sb.rpc("username_taken", { p_username: u });
+  if (error) return "Chưa kiểm tra được tên đăng nhập. Hãy chạy schema.sql mới trong Supabase rồi thử lại.";
+  return data ? "Tên đăng nhập đã có người dùng, hãy chọn tên khác" : "";
+}
 const STUDENT_ROLES = ["Học sinh", "Phụ huynh"];
 const isStaffRole = (r) => !STUDENT_ROLES.includes(r);
 
@@ -252,7 +262,7 @@ async function enter(uid) {
 async function tryLogin(u, p) {
   if (Date.now() < until) return "Nhập sai nhiều lần. Thử lại sau 30 giây.";
   u = (u || "").trim().toLowerCase();
-  if (!u || !p) return "Nhập email (hoặc tên đăng nhập) và mật khẩu";
+  if (!u || !p) return "Nhập tên đăng nhập (hoặc email) và mật khẩu";
   const { data, error } = await signIn(u, p);
   if (error) {
     if (++fails >= 5) {
@@ -343,7 +353,7 @@ function loginScreen() {
   document.getElementById("app").innerHTML =
     '<div class="loginbox card"><a href="#" class="lp-back" onclick="goLand();return false">Quay lại trang giới thiệu</a><h1 class="lt">' + CFG.appA + "<i>" + CFG.appB + '</i></h1><div class="mut">' + CFG.school + "</div>" +
     (V.note ? '<div class="msg" style="margin-top:12px">' + V.note + "</div>" : "") +
-    '<label>Email (giáo viên dùng tên đăng nhập)<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"></label>' +
+    '<label>Tên đăng nhập hoặc email<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"></label>' +
     '<label>Mật khẩu<input id="lp" type="password" autocomplete="current-password"></label>' +
     '<div id="lerr" class="lerr" role="alert"></div><button class="btn" id="lb" style="width:100%">Đăng nhập</button>' +
     '<p class="mut" style="margin:10px 0 0"><a href="#" onclick="goForgot();return false">Quên mật khẩu?</a></p>' +
@@ -431,9 +441,9 @@ function regScreen(done) {
   document.getElementById("app").innerHTML =
     '<div class="loginbox card"><a href="#" class="lp-back" onclick="goLand();return false">Quay lại trang giới thiệu</a><h1 class="lt">' + CFG.appA + "<i>" + CFG.appB + '</i></h1><div class="mut">' + CFG.school + " · Đăng ký học sinh</div>" +
     (done
-      ? '<div class="card" style="margin-top:12px"><b>Đã gửi đăng ký</b><p class="mut">Em đăng nhập bằng email <b>' + regLast.em +
-        "</b> và mật khẩu vừa tạo. " + (regLast.need ? "Hãy mở thư xác nhận gửi đến email này trước. " : "") + "Giáo viên chủ nhiệm sẽ duyệt tài khoản, sau khi được duyệt mới đăng nhập được. " +
-        (regLast.pe ? (regLast.perr ? "Chưa tạo được tài khoản phụ huynh (" + regLast.perr + "), nhờ giáo viên chủ nhiệm hỗ trợ." : "Phụ huynh đăng nhập bằng email <b>" + regLast.pe + "</b> với cùng mật khẩu đó.") : "Em chưa khai email phụ huynh nên chưa có tài khoản phụ huynh.") +
+      ? '<div class="card" style="margin-top:12px"><b>Đã gửi đăng ký</b><p class="mut">Em đăng nhập bằng tên đăng nhập <b>' + done +
+        "</b> (hoặc email <b>" + regLast.em + "</b>) và mật khẩu vừa tạo. " + (regLast.need ? "Hãy mở thư xác nhận gửi đến email này trước. " : "") + "Giáo viên chủ nhiệm sẽ duyệt tài khoản, sau khi được duyệt mới đăng nhập được. " +
+        (regLast.pe ? (regLast.perr ? "Chưa tạo được tài khoản phụ huynh (" + regLast.perr + "), nhờ giáo viên chủ nhiệm hỗ trợ." : "Phụ huynh đăng nhập bằng tên đăng nhập <b>ph-" + done + "</b> (hoặc email <b>" + regLast.pe + "</b>) với cùng mật khẩu đó.") : "Em chưa khai email phụ huynh nên chưa có tài khoản phụ huynh.") +
         '</p></div><button class="btn" style="width:100%" onclick="regBack()">Về màn hình đăng nhập</button>'
       : !ORG.schools.length
         ? '<div class="card" style="margin-top:12px"><p class="mut">Hệ thống chưa có trường nào. Liên hệ quản trị viên.</p></div>'
@@ -441,7 +451,8 @@ function regScreen(done) {
           (one ? "" : '<label>Trường<select id="rsch" onchange="regSchool(this.value)">' + ORG.schools.map((x) => '<option value="' + x.id + '"' + (x.id == regSch ? " selected" : "") + ">" + x.name + "</option>").join("") + "</select></label>") +
           '<label>Lớp<select id="rc">' + opt(cn, "") + "</select></label>" +
           '<label>Ngày sinh (ngày / tháng / năm)<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px">' + dobSel() + "</div></label>" +
-          '<label>Email của em (dùng để đăng nhập và lấy lại mật khẩu)<input id="re" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>' +
+          '<label>Tên đăng nhập<input id="ru" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="Viết thường, không dấu, ví dụ minhanh9a"></label>' +
+          '<label>Email của em (dùng để lấy lại mật khẩu)<input id="re" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>' +
           '<label>Email của phụ huynh (không bắt buộc)<input id="rpe" type="email" autocapitalize="none" spellcheck="false"></label>' +
           '<label>Mật khẩu<input id="r1" type="password" autocomplete="new-password" placeholder="Từ 6 ký tự"></label>' +
           '<label>Nhập lại mật khẩu<input id="r2" type="password" autocomplete="new-password"></label>' +
@@ -457,11 +468,13 @@ window.doReg = async () => {
   const g = (id) => document.getElementById(id).value.trim(),
     e = document.getElementById("rerr"),
     n = clean(g("rn")), c = (document.getElementById("rc") || {}).value || "", d = dobVal(),
-    em = g("re").toLowerCase(), pe = g("rpe").toLowerCase(),
+    u = g("ru").toLowerCase(), em = g("re").toLowerCase(), pe = g("rpe").toLowerCase(),
     p = document.getElementById("r1").value;
   if (n.length < 5 || n.split(" ").length < 2) return (e.textContent = "Nhập đầy đủ họ và tên");
   if (!c) return (e.textContent = "Trường này chưa có lớp để đăng ký. Liên hệ nhà trường.");
   if (!d || d > new Date().toISOString().slice(0, 10) || d < "2005-01-01") return (e.textContent = "Chọn đầy đủ ngày, tháng, năm sinh hợp lệ");
+  const ue = await userCheck(u);
+  if (ue) return (e.textContent = ue);
   if (!emailOk(em)) return (e.textContent = "Email của em chưa hợp lệ");
   if (pe && !emailOk(pe)) return (e.textContent = "Email phụ huynh chưa hợp lệ");
   if (pe && pe == em) return (e.textContent = "Email phụ huynh phải khác email của em");
@@ -471,17 +484,11 @@ window.doReg = async () => {
   b.disabled = true;
   e.textContent = "";
   const mk = (email, user) => sb.auth.signUp({ email, password: p, options: { emailRedirectTo: SITE, data: { username: user, name: n, class: c, school: regSch, dob: d } } });
-  // Tên đăng nhập nội bộ tự sinh từ họ tên (ví dụ nguyenminhanh482); học sinh đăng nhập bằng email
-  let u, r;
-  for (let i = 0; i < 4; i++) {
-    u = (slug(n) || "hs") + (Math.floor(Math.random() * 900) + 100);
-    r = await mk(em, u);
-    if (!r.error || !/database|duplicate|unique/i.test(r.error.message)) break;
-  }
+  const r = await mk(em, u); // tên đăng nhập do học sinh tự chọn (đã kiểm tra còn trống ở trên)
   const dup = r.data && r.data.user && r.data.user.identities && !r.data.user.identities.length; // email đã có tài khoản
   if (r.error || dup) {
     b.disabled = false;
-    return (e.textContent = dup || /already|registered/i.test(r.error.message) ? "Email này đã đăng ký. Nếu quên mật khẩu, dùng mục Quên mật khẩu." : mailErr(r.error.message));
+    return (e.textContent = dup || /already|registered/i.test(r.error.message) ? "Email này đã đăng ký. Nếu quên mật khẩu, dùng mục Quên mật khẩu." : /database|duplicate|unique/i.test(r.error.message) ? "Không tạo được tài khoản: tên đăng nhập có thể vừa bị người khác dùng. Hãy chọn tên khác." : mailErr(r.error.message));
   }
   const need = !r.data.session; // chưa có phiên nghĩa là Supabase đang yêu cầu xác nhận email
   await sb.auth.signOut();
@@ -505,14 +512,15 @@ function staffRegScreen() {
   document.getElementById("app").innerHTML =
     '<div class="loginbox card"><a href="#" class="lp-back" onclick="goLand();return false">Quay lại trang giới thiệu</a><h1 class="lt">' + CFG.appA + "<i>" + CFG.appB + '</i></h1><div class="mut">' + CFG.school + " · Đăng ký giáo viên / cán bộ</div>" +
     (staffLast
-      ? '<div class="card" style="margin-top:12px"><b>Đã gửi đăng ký</b><p class="mut">Hãy đăng nhập bằng email <b>' + staffLast.em + "</b> và mật khẩu vừa tạo. " +
+      ? '<div class="card" style="margin-top:12px"><b>Đã gửi đăng ký</b><p class="mut">Hãy đăng nhập bằng tên đăng nhập <b>' + staffLast.u + "</b> (hoặc email <b>" + staffLast.em + "</b>) và mật khẩu vừa tạo. " +
         (staffLast.need ? "Mở thư xác nhận gửi đến email này trước. " : "") +
         'Quản trị viên sẽ kiểm tra và cấp vai trò (Hiệu trưởng, Hiệu phó, GV chủ nhiệm hoặc GV bộ môn). Trước khi được duyệt, bạn chưa đăng nhập vào hệ thống được.</p></div><button class="btn" style="width:100%" onclick="regBack()">Về màn hình đăng nhập</button>'
       : !ORG.schools.length
         ? '<div class="card" style="margin-top:12px"><p class="mut">Hệ thống chưa có trường nào. Liên hệ quản trị viên.</p></div>'
         : '<label>Họ và tên<input id="sn" autocomplete="name"></label>' +
           (one ? "" : '<label>Trường<select id="ssch" onchange="regSch=this.value">' + ORG.schools.map((x) => '<option value="' + x.id + '"' + (x.id == regSch ? " selected" : "") + ">" + x.name + "</option>").join("") + "</select></label>") +
-          '<label>Email (dùng để đăng nhập và lấy lại mật khẩu)<input id="se" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>' +
+          '<label>Tên đăng nhập<input id="su" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="Viết thường, không dấu, ví dụ nguyenvana"></label>' +
+          '<label>Email (dùng để lấy lại mật khẩu)<input id="se" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>' +
           '<label>Chức vụ, môn, lớp đề nghị (không bắt buộc)<input id="sq" maxlength="120" placeholder="Ví dụ: GV Toán, chủ nhiệm 9A1"></label>' +
           '<label>Mật khẩu<input id="s1" type="password" autocomplete="new-password" placeholder="Từ 6 ký tự"></label>' +
           '<label>Nhập lại mật khẩu<input id="s2" type="password" autocomplete="new-password"></label>' +
@@ -522,29 +530,26 @@ function staffRegScreen() {
 }
 window.doStaffReg = async () => {
   const g = (id) => document.getElementById(id).value.trim(), e = document.getElementById("serr"),
-    n = clean(g("sn")), em = g("se").toLowerCase(), rq = clean(g("sq")).slice(0, 120), p = document.getElementById("s1").value;
+    n = clean(g("sn")), u = g("su").toLowerCase(), em = g("se").toLowerCase(), rq = clean(g("sq")).slice(0, 120), p = document.getElementById("s1").value;
   if (n.length < 5 || n.split(" ").length < 2) return (e.textContent = "Nhập đầy đủ họ và tên");
   if (!regSch) return (e.textContent = "Chưa có trường để đăng ký");
+  const ue = await userCheck(u);
+  if (ue) return (e.textContent = ue);
   if (!emailOk(em)) return (e.textContent = "Email chưa hợp lệ");
   if (p.length < 6) return (e.textContent = "Mật khẩu cần từ 6 ký tự");
   if (p != document.getElementById("s2").value) return (e.textContent = "Hai lần nhập mật khẩu chưa giống nhau");
   const b = document.getElementById("sb");
   b.disabled = true;
   e.textContent = "";
-  let u, r;
-  for (let i = 0; i < 4; i++) {
-    u = "gv" + (slug(n).slice(0, 12) || "x") + (Math.floor(Math.random() * 900) + 100);
-    r = await sb.auth.signUp({ email: em, password: p, options: { emailRedirectTo: SITE, data: { username: u, name: n, school: regSch, kind: "staff", request: rq } } });
-    if (!r.error || !/database|duplicate|unique/i.test(r.error.message)) break;
-  }
+  const r = await sb.auth.signUp({ email: em, password: p, options: { emailRedirectTo: SITE, data: { username: u, name: n, school: regSch, kind: "staff", request: rq } } });
   const dup = r.data && r.data.user && r.data.user.identities && !r.data.user.identities.length;
   if (r.error || dup) {
     b.disabled = false;
-    return (e.textContent = dup || /already|registered/i.test(r.error.message) ? "Email này đã đăng ký. Nếu quên mật khẩu, dùng mục Quên mật khẩu." : mailErr(r.error.message));
+    return (e.textContent = dup || /already|registered/i.test(r.error.message) ? "Email này đã đăng ký. Nếu quên mật khẩu, dùng mục Quên mật khẩu." : /database|duplicate|unique/i.test(r.error.message) ? "Không tạo được tài khoản: tên đăng nhập có thể vừa bị người khác dùng. Hãy chọn tên khác." : mailErr(r.error.message));
   }
   const need = !r.data.session;
   await sb.auth.signOut();
-  staffLast = { em, need };
+  staffLast = { em, u, need };
   staffRegScreen();
 };
 
@@ -675,6 +680,9 @@ V.ucl = CFG.home;
 const isAdm = () => role == "Quản trị viên (Admin)";
 const canManage = (a) =>
   a.u == U.u ? false : isAdm() ? true : isAll(role) ? a.r != "Hiệu trưởng" && a.r != "Hiệu phó" && a.r != "Quản trị viên (Admin)" : role == "GV chủ nhiệm" ? a.c == U.c && STUDENT_ROLES.includes(a.r) : false;
+// Xóa tài khoản học sinh: chỉ Admin và Hiệu trưởng (máy chủ kiểm tra lại trong hàm delete_student)
+const canDelStudent = (a) => !!U && a.r == "Học sinh" && ["Quản trị viên (Admin)", "Hiệu trưởng"].includes(U.r) && canManage(a);
+const delStuBtn = (a) => (canDelStudent(a) ? ' <button class="btn alt" onclick="delStudent(' + quote(a.u) + ')">Xóa</button>' : "");
 const acts = (a) =>
   '<button class="btn alt" onclick="resetPw(' + quote(a.u) + ')">Đặt MK mới</button> <button class="btn alt" onclick="mailReset(' + quote(a.u) + ')">Gửi link qua email</button> <button class="btn alt" onclick="lockU(' + quote(a.u) + ')">' + (a.lock ? "Mở khóa" : "Khóa") + "</button>" +
   (a.r == "GV chủ nhiệm" || a.r == "GV bộ môn" ? ' <button class="btn alt" onclick="setTeach(' + quote(a.u) + ')">Phân công dạy</button>' : "") +
@@ -699,7 +707,7 @@ V.users = () => {
           const ph = PROF.find((x) => x.u == "ph-" + s.u);
           return "<tr><td>" + s.n + "</td><td>" + s.u + "</td><td>ph-" + s.u + '</td><td><span class="tag ' + (s.lock ? "t-b" : s.st == "approved" ? "t-ok" : "t-w") + '">' +
             (s.lock ? "Đã khóa" : s.st == "approved" ? "Hoạt động" : s.st == "pending" ? "Chờ duyệt" : "Từ chối") + "</span></td><td>" +
-            (canManage(s) ? acts(s) + (ph ? ' <button class="btn alt" onclick="resetPw(' + quote(ph.u) + ')">Đặt MK mới PH</button> <button class="btn alt" onclick="mailReset(' + quote(ph.u) + ')">Link PH</button>' : "") : "") + "</td></tr>";
+            (canManage(s) ? acts(s) + delStuBtn(s) + (ph ? ' <button class="btn alt" onclick="resetPw(' + quote(ph.u) + ')">Đặt MK mới PH</button> <button class="btn alt" onclick="mailReset(' + quote(ph.u) + ')">Link PH</button>' : "") : "") + "</td></tr>";
         }).join("")
       : '<tr><td colspan="5" class="mut">Lớp chưa có học sinh đăng ký.</td></tr>') +
     "</table></div>"
@@ -744,6 +752,18 @@ window.delStaff = async (u) => {
   if (V.delAsk != u) { V.delAsk = u; render(); return toast("Bấm lần nữa để xác nhận xóa"); }
   V.delAsk = null;
   if (await rpc("delete_account", { p_username: u })) { V.logs.unshift(U.n + " xóa tài khoản " + u); await refresh(); toast("Đã xóa tài khoản"); } else render();
+};
+window.delStudent = async (u) => {
+  const a = PROF.find((x) => x.u == u);
+  if (!a || !canDelStudent(a)) return toast("Chỉ Admin và Hiệu trưởng được xóa tài khoản học sinh");
+  const ph = PROF.some((x) => x.u == "ph-" + u);
+  if (!confirm("XÓA tài khoản học sinh " + a.n + " (lớp " + (a.c || "?") + ")?\n\n- Em bị xóa khỏi danh sách lớp, mất toàn bộ điểm, điểm danh và chức vụ của em." + (ph ? "\n- Tài khoản phụ huynh ph-" + u + " cũng bị xóa." : "") + "\n- Không khôi phục được. Nếu chỉ muốn tạm ngừng, hãy dùng nút Khóa.")) return;
+  await flush(); // lưu thay đổi đang chờ của lớp trước khi máy chủ đánh số lại học sinh
+  if (await rpc("delete_student", { p_username: u })) {
+    V.logs.unshift(U.n + " xóa tài khoản học sinh " + a.n + " (" + a.c + ")");
+    await refresh();
+    toast("Đã xóa tài khoản " + a.n);
+  }
 };
 window.addStaff = async () => {
   const g = (id) => document.getElementById(id), e = g("aerr");
@@ -828,7 +848,7 @@ V.reg = () => {
       ? '<div class="card wrap"><table><tr><th>Họ tên</th><th>Lớp</th><th>Ngày sinh</th><th>Tên đăng nhập</th><th>Trạng thái</th><th></th></tr>' +
         L.map((r) => "<tr><td>" + r.n + "</td><td>" + r.c + "</td><td>" + (r.d ? r.d.split("-").reverse().join("/") : "") + "</td><td>" + r.u +
           '</td><td><span class="tag ' + (r.st == "approved" ? "t-ok" : r.st == "pending" ? "t-w" : "t-b") + '">' + (r.st == "approved" ? "Đã duyệt" : r.st == "pending" ? "Chờ duyệt" : "Từ chối") + "</span></td><td>" +
-          (r.st == "pending" ? '<button class="btn" onclick="regOk(' + quote(r.u) + ')">Duyệt</button> <button class="btn alt" onclick="regNo(' + quote(r.u) + ')">Từ chối</button>' : "") + "</td></tr>").join("") + "</table></div>"
+          (r.st == "pending" ? '<button class="btn" onclick="regOk(' + quote(r.u) + ')">Duyệt</button> <button class="btn alt" onclick="regNo(' + quote(r.u) + ')">Từ chối</button>' : "") + delStuBtn(r) + "</td></tr>").join("") + "</table></div>"
       : '<div class="card mut">Chưa có đăng ký nào.</div>')
   );
 };

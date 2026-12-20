@@ -500,6 +500,47 @@ begin
   delete from campuses where id = cp.id;
 end $$;
 
+-- ---------- 8b. Tên đăng nhập, xóa tài khoản học sinh ----------
+-- Khách (chưa đăng nhập) cần hai hàm này: kiểm tra tên đăng nhập còn trống lúc đăng ký, và đổi tên đăng nhập thành email lúc đăng nhập.
+create or replace function public.username_taken(p_username text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where username in (lower(p_username), 'ph-' || lower(p_username), regexp_replace(lower(p_username), '^ph-', ''))) $$;
+
+create or replace function public.login_email(p_username text) returns text
+language sql stable security definer set search_path = public, auth as $$
+  select u.email::text from profiles p join auth.users u on u.id = p.id where p.username = lower(trim(p_username)) $$;
+
+-- Xóa hẳn tài khoản học sinh (kèm tài khoản phụ huynh ph-<tên đăng nhập>) và bỏ em khỏi danh sách lớp.
+-- Chỉ Admin hoặc Hiệu trưởng (trong phạm vi quản lý của mình). Không khôi phục được.
+-- Mã học sinh trong lớp (id) trùng với số thứ tự trong danh sách, nên sau khi xóa phải đánh số lại cho các em phía sau.
+create or replace function public.delete_student(p_username text) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare m public.profiles; t public.profiles; cid uuid;
+begin
+  select * into m from public.me();
+  select * into t from profiles where username = lower(p_username) and role = 'Học sinh';
+  if not found then raise exception 'Không tìm thấy học sinh'; end if;
+  if m.id is null or m.role not in ('Quản trị viên (Admin)','Hiệu trưởng') or not public.can_manage(t) then
+    raise exception 'Chỉ Admin và Hiệu trưởng được xóa tài khoản học sinh';
+  end if;
+  cid := t.class_id;
+  if t.sid is not null and cid is not null then
+    perform 1 from class_data where class_id = cid for update;
+    update class_data set data = coalesce((
+        select jsonb_agg(jsonb_set(x.elem, '{id}', to_jsonb((x.rn - 1)::int)) order by x.ord)
+        from (select e.elem, e.ord, row_number() over (order by e.ord) as rn
+              from jsonb_array_elements(class_data.data) with ordinality as e(elem, ord)
+              where (e.elem->>'id')::int is distinct from t.sid) x
+      ), '[]'::jsonb)
+    where class_id = cid;
+  end if;
+  delete from auth.users where id in (select id from profiles where username in (t.username, 'ph-' || t.username));
+  if t.sid is not null and cid is not null then
+    update profiles set sid = sid - 1
+    where class_id = cid and role in ('Học sinh','Phụ huynh') and sid > t.sid;
+  end if;
+end $$;
+
 -- ---------- 9. Phân quyền thực thi ----------
 grant usage on schema public to anon, authenticated;
 grant select on public.schools, public.campuses, public.grades, public.classes to anon, authenticated;
@@ -508,6 +549,7 @@ grant select, insert, update on public.class_data to authenticated;
 -- Chỉ người đã đăng nhập mới gọi được các hàm; khách (anon) không gọi được hàm nào
 revoke execute on all functions in schema public from public, anon;
 grant execute on all functions in schema public to authenticated;
+grant execute on function public.username_taken(text), public.login_email(text) to anon;
 
 -- ---------- 10. Tạo Admin đầu tiên ----------
 -- 1) Supabase > Authentication > Users > Add user > Create new user:
