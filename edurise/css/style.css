@@ -275,6 +275,10 @@ td input {
   box-shadow: none;
   background: var(--ok);
 }
+/* Nút viền (.alt) ở chế độ tối: quy tắc ":root[data-theme=dark] .btn" ở trên mạnh hơn ".btn.alt" nên làm chữ bị đen, phải ghi đè lại */
+:root[data-theme="dark"] .btn.alt {
+  color: var(--ink);
+}
 .tag {
   display: inline-block;
   padding: 2px 9px;
