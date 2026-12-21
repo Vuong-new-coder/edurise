@@ -4,11 +4,10 @@ const $ = (h) => {
   d.innerHTML = h;
   return d;
 };
-const tickFor = (st) => '<span data-tick-student="' + st.id + '">' + tick(st) + "</span>";
 function stuSel() {
   if (U && U.sid != null) {
     selStu = U.sid;
-    return "<b>" + D[selStu].name + tickFor(D[selStu]) + "</b>";
+    return "<b>" + D[selStu].name + tick(D[selStu]) + "</b>";
   }
   return (
     '<select id="ss" aria-label="Chọn học sinh">' +
@@ -107,7 +106,7 @@ const V = {
         return (
           "<tr><td>" +
           st.name +
-          tickFor(st) +
+          tick(st) +
           "</td>" +
           [0, 1, 2]
             .map(
@@ -175,7 +174,7 @@ const V = {
       attRate(D, m).toFixed(0) + '%.</p><div class="card">' +
       D.map(
         (st) =>
-          '<div class="rank"><span style="width:170px;flex:none">' + st.name + tickFor(st) + '</span><div class="hm">' +
+          '<div class="rank"><span style="width:170px;flex:none">' + st.name + tick(st) + '</span><div class="hm">' +
           Array.from({ length: n }, (_, i) => cell(st, i + 1)).join("") +
           '</div><span class="mut" id="ac' + st.id + '">' + attSum(st, m) + "</span></div>",
       ).join("") +
@@ -198,7 +197,7 @@ const V = {
             x.r.score +
             "</div><div><b>" +
             x.s.name +
-            tickFor(x.s) +
+            tick(x.s) +
             '</b> <span class="tag ' +
             c +
             '">' +
@@ -238,7 +237,7 @@ const V = {
           const o = l[i], k = i + 1;
           return (
             '<div class="pod p' + k + '"><div class="av">' + (k == 1 ? crown : "") + ini(o.s.name) + '</div><div class="pn">' +
-            o.s.name + tickFor(o.s) + '</div><div class="ps"><b>' + o.x + '</b> điểm thi đua</div><div class="pb">' + k + "</div></div>"
+            o.s.name + tick(o.s) + '</div><div class="ps"><b>' + o.x + '</b> điểm thi đua</div><div class="pb">' + k + "</div></div>"
           );
         })
         .join("");
@@ -249,7 +248,7 @@ const V = {
       l
         .map(
           (o, i) =>
-            '<div class="rank"><span class="p">' + (i + 1) + '</span><div style="flex:1"><b>' + o.s.name + tickFor(o.s) +
+            '<div class="rank"><span class="p">' + (i + 1) + '</span><div style="flex:1"><b>' + o.s.name + tick(o.s) +
             '</b><div class="mut">' + (badges(o.s).join(" · ") || "Chưa có huy hiệu") +
             '</div><div class="bar"><i style="width:' + (Math.max(o.x, 0) / m) * 100 + '%;background:linear-gradient(90deg,var(--g),var(--g2))"></i></div></div><b>' + o.x + "</b></div>",
         )
@@ -284,7 +283,7 @@ const V = {
           s +
           '</span><div class="bar"><i style="width:' +
           a * 10 +
-          "% ;background:" +
+          "%;background:" +
           (a < 5 ? "var(--r)" : "var(--g)") +
           '"></i></div><b>' +
           a.toFixed(1) +

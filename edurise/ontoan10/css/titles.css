@@ -1,0 +1,91 @@
+/* ===================== Danh hiệu ===================== */
+/* =====================================================================
+   Danh hiệu ở hồ sơ – 5 bậc: Thường · Hiếm · Sử thi · Huyền thoại · Thần thoại
+   ===================================================================== */
+.t-dong { --c1: #E7BC96; --c2: #B98A62; --c3: #8A5E3A; --tx: #5A3A1E; }
+.t-bac { --c1: #EEF1F6; --c2: #B4BAC6; --c3: #7C8392; --tx: #364153; }
+.t-vang { --c1: #FFE6A8; --c2: #E2B85C; --c3: #A87A22; --tx: #5E4210; }
+.t-kc { --c1: #C9F3FF; --c2: #7FC8F5; --c3: #8A6CF0; --tx: #263A7A; }
+.t-than { --c1: #FFB3D9; --c2: #9EE6FF; --c3: #B892FF; --tx: #5B2A86; }
+
+/* chip dưới tên */
+.dh-hero { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 12px; }
+.dh-chip { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px 5px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--tx); background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 6px 16px -8px var(--c3), inset 0 1px 0 rgba(255, 255, 255, 0.6); animation: pg-pop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.4) both; }
+.dh-chip i { font-style: normal; font-size: 14px; }
+.dh-chip.main { padding: 7px 16px 7px 11px; font-size: 14px; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px var(--c2), 0 10px 24px -10px var(--c3); }
+.dh-chip::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent); transform: skewX(-20deg); animation: th-sweep 3.5s ease-in-out infinite; }
+.dh-chip:nth-child(2)::after { animation-delay: 1.1s; } .dh-chip:nth-child(3)::after { animation-delay: 2.2s; }
+.dh-chip.t-than, .dh-slot.on.t-than, .dh-card.co.t-than .dh-em { background: linear-gradient(120deg, #FFB3D9, #FFE29A, #9EE6FF, #B892FF, #FFB3D9); background-size: 300% 100%; animation: pg-pop 0.5s both, dh-rainbow 4s linear infinite; }
+.dh-chip.t-kc { background: linear-gradient(120deg, #DFF8FF, #9ED8FA, #C9B8FF, #DFF8FF); background-size: 250% 100%; animation: pg-pop 0.5s both, dh-rainbow 6s linear infinite; }
+.dh-pick-hint { padding: 6px 14px; border-radius: 999px; border: 1.5px dashed var(--gold); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: var(--gold-d); cursor: pointer; }
+.dh-pick-hint:hover { background: #FBF5E7; }
+
+/* đầu thẻ */
+.dh-top { display: flex; align-items: center; gap: 20px; }
+.dh-ring { flex: none; position: relative; width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: baseline; justify-content: center; padding-top: 34px; background: conic-gradient(var(--gold) calc(var(--p) * 1%), #EDE7DB 0); animation: pg-pop 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.4) both; }
+.dh-ring::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: #FFFFFF; }
+.dh-ring b, .dh-ring span { position: relative; }
+.dh-ring b { font-family: var(--serif); font-size: 30px; line-height: 1; }
+.dh-ring span { margin-left: 3px; font-size: 13px; color: var(--muted); }
+.dh-top-m { min-width: 0; }
+.dh-top-m h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 22px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.dh-tiers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.dh-tier { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: #F4EFE4; color: var(--ink-2); }
+.dh-tier i { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--c1), var(--c3)); }
+.dh-tier b { color: var(--ink); }
+
+/* đang trưng bày */
+.dh-show-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 12px; }
+.dh-show-h h3 { margin: 0; }
+.dh-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dh-slot { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 16px; border: 2px dashed var(--line); background: #FBF8F1; color: var(--muted); }
+.dh-slot.on { border: 0; color: var(--tx); background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 12px 24px -16px var(--c3); animation: pg-pop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.4) both; }
+.dh-slot .dh-em { width: 40px; height: 40px; font-size: 20px; }
+.dh-slot-m { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.dh-slot-m b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-slot-m em { font-style: normal; font-size: 11.5px; opacity: 0.8; }
+.dh-mini { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, 0.55); color: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.dh-mini:hover { background: #FFFFFF; }
+
+/* lọc + lưới */
+.dh-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+.dh-filter button { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.2s; }
+.dh-filter button:hover { transform: translateY(-1px); border-color: var(--gold); }
+.dh-filter button.on { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+.dh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.dh-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 18px 14px 14px; border-radius: 20px; background: #FFFFFF; border: 1px solid var(--line); box-shadow: 0 14px 30px -26px rgba(14, 26, 46, 0.5); transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.3), box-shadow 0.3s; animation: th-up 0.5s both; animation-delay: calc(var(--i) * 35ms); }
+.dh-card:hover { transform: translateY(-5px); box-shadow: 0 24px 40px -26px rgba(14, 26, 46, 0.6); }
+.dh-card.co { border-color: transparent; background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(135deg, var(--c1), var(--c2), var(--c3)) border-box; border: 2px solid transparent; }
+.dh-card.co::before { content: ''; position: absolute; inset: 0; z-index: 0; opacity: 0.16; background: radial-gradient(circle at 50% 0%, var(--c2), transparent 60%); pointer-events: none; }
+.dh-card > * { position: relative; z-index: 1; }
+.dh-em { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: #F1ECE2; filter: grayscale(1); opacity: 0.7; transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.4); }
+.dh-card.co .dh-em { filter: none; opacity: 1; background: radial-gradient(circle at 35% 30%, #FFFFFF, var(--c1) 45%, var(--c2)); box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--c2), 0 10px 24px -8px var(--c3); }
+.dh-card.co:hover .dh-em { transform: rotate(-10deg) scale(1.12); }
+.dh-card.co.t-kc .dh-em, .dh-card.co.t-than .dh-em { animation: dh-glow 2.4s ease-in-out infinite; }
+.dh-bac { margin-top: 6px; padding: 1px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tx); background: linear-gradient(135deg, var(--c1), var(--c2)); }
+.dh-card:not(.co) .dh-bac { opacity: 0.7; }
+.dh-ten { font-size: 15px; line-height: 1.3; color: var(--ink); }
+.dh-card:not(.co) .dh-ten { color: var(--ink-2); }
+.dh-cach { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.dh-prog { width: 100%; height: 7px; margin-top: 6px; border-radius: 999px; background: #EDE7DB; overflow: hidden; }
+.dh-prog i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--c3), var(--c2)); transform-origin: left; animation: th-grow 1s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.dh-num { font-size: 11.5px; color: var(--muted); }
+.dh-ok { margin-top: 4px; font-size: 12px; font-weight: 700; color: #2F6A4C; }
+.dh-btn { margin-top: 8px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--c2); background: #FFFFFF; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--tx); cursor: pointer; transition: background 0.2s, transform 0.2s; }
+.dh-btn:hover { transform: translateY(-1px); background: var(--c1); }
+.dh-btn.on { background: linear-gradient(135deg, var(--c1), var(--c2)); border-color: transparent; }
+.dh-card.co.t-than::after { content: '✦ ✧ ✦'; position: absolute; top: 8px; right: 10px; z-index: 1; font-size: 10px; color: #B892FF; letter-spacing: 3px; animation: tip-glow 1.6s ease-in-out infinite; }
+.dh-none { grid-column: 1 / -1; padding: 20px; text-align: center; }
+
+@keyframes dh-rainbow { to { background-position: -300% 0; } }
+@keyframes dh-glow { 50% { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--c2), 0 0 26px 2px var(--c2); } }
+
+@media (max-width: 640px) {
+  .dh-hero { padding: 0 16px 10px; }
+  .dh-top { flex-direction: column; align-items: flex-start; }
+  .dh-slots { grid-template-columns: minmax(0, 1fr); }
+  .dh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dh-card { padding: 14px 10px 12px; border-radius: 16px; }
+  .dh-em { width: 48px; height: 48px; font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) { .dh-chip, .dh-chip::after, .dh-card, .dh-em, .dh-slot, .dh-card::after { animation: none !important; } }

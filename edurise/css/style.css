@@ -16,6 +16,9 @@
   --bad: #fde3e1;
   --head: linear-gradient(120deg, #1d4ed8 0%, #0ea5e9 100%);
   --shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
+  --sb-thumb: #f5a300;
+  --sb-thumb-h: #d98a00;
+  --sb-track: #fff1c9;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -37,6 +40,9 @@
   --bad: #3d1d1f;
   --head: linear-gradient(120deg, #0f2a6b 0%, #0b6a94 100%);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --sb-thumb: #ffd75e;
+  --sb-thumb-h: #ffe38f;
+  --sb-track: #1f2c47;
 }
 html {
   scroll-padding-top: env(safe-area-inset-top, 0px);
@@ -912,13 +918,13 @@ a {
   accent-color: var(--g);
 }
 
-/* Thẻ đang mở danh sách thả xuống phải nổi lên trên các thẻ bên dưới */
+/*Thẻ mở danh sách nổi lên trên*/
 .card:has(.ms[open]) {
   position: relative;
   z-index: 30;
 }
 
-/* ---- Trang giới thiệu ---- */
+/*Trang giới thiệu*/
 .land main {
   max-width: none;
   padding: 0;
@@ -1133,7 +1139,8 @@ a {
   }
 }
 
-/* ---- Điểm danh theo tháng: số ngày thật trong ô, ô không học và ô chưa tới ---- */
+/*Điểm danh*/
+
 .rank > .hm b[data-n]::after {
   content: attr(data-n);
 }
@@ -1149,4 +1156,46 @@ a {
 .hm b.off:hover,
 .hm b.fut:hover {
   transform: none;
+}
+
+/*Thanh điều hướng*/
+
+nav,
+.wrap {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: var(--sb-thumb) var(--sb-track);
+}
+@supports selector(::-webkit-scrollbar) {
+  nav,
+  .wrap {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  nav::-webkit-scrollbar,
+  .wrap::-webkit-scrollbar {
+    height: 15px;
+    background: transparent;
+  }
+  nav::-webkit-scrollbar-button,
+  .wrap::-webkit-scrollbar-button {
+    display: none; /* bỏ hai mũi tên hai đầu */
+  }
+  nav::-webkit-scrollbar-track,
+  .wrap::-webkit-scrollbar-track {
+    background: var(--sb-track);
+    border-radius: 99px;
+    margin: 0 12px;
+  }
+  nav::-webkit-scrollbar-thumb,
+  .wrap::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb);
+    border-radius: 99px;
+    border: 2px solid var(--sb-track); /* tạo khoảng hở cho thanh nhìn thon gọn */
+  }
+  nav::-webkit-scrollbar-thumb:hover,
+  .wrap::-webkit-scrollbar-thumb:hover,
+  nav::-webkit-scrollbar-thumb:active,
+  .wrap::-webkit-scrollbar-thumb:active {
+    background: var(--sb-thumb-h);
+  }
 }

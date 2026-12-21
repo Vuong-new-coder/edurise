@@ -1,0 +1,16 @@
+/* Trong viewEditor, #e-de là ô nhập, #live-question là bản xem trước. @media xếp lại hai ô trên màn hình hẹp. */
+.live-editor>.ed-form{min-width:0;width:100%;max-width:100%}
+.live-editor .live-pair,.live-editor .live-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.live-editor .live-pair>div,.live-editor .live-settings{min-width:0}
+.live-editor .live-pair .lbl{display:block;margin:16px 0 7px}
+.live-editor #e-de,.live-editor #live-question{box-sizing:border-box;display:block;width:100%;min-height:200px;height:clamp(200px,29vh,345px);margin:0;padding:14px;line-height:1.6}
+.live-editor .live-right{align-self:stretch;display:flex;flex-direction:column}
+.live-editor #live-question{flex:1 1 auto;overflow:auto;overflow-wrap:anywhere;border:1px solid var(--line,#d6dee8);border-radius:10px;background:#fff;color:#172946}
+.live-editor #live-question>:first-child{margin-top:0}
+.live-editor #live-question>:last-child{margin-bottom:0}
+.live-editor #live-question img{max-width:100%;height:auto}
+.live-editor .live-bottom{margin-top:14px}
+.live-editor .live-bottom>.ed-preview{align-items:stretch;padding:0;background:none;border:none;top:110px;max-height:calc(100dvh - 130px)}
+.live-editor .ed-preview>.card{width:100%;min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){.live-editor .live-bottom{grid-template-columns:minmax(0,1fr)}.live-editor .live-bottom>.ed-preview{position:static;max-height:none}}
+@media(max-width:700px){.live-editor .live-pair{grid-template-columns:minmax(0,1fr);gap:0}.live-editor #live-question,.live-editor #e-de{min-height:145px;height:175px}.live-editor #live-question{flex:none}.live-editor>.ed-form{padding:14px}}

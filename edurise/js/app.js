@@ -12,11 +12,6 @@ document.getElementById("brand").innerHTML =
   "</small>";
 /* Khởi động và vẽ giao diện, gắn sự kiện */
 V.sub = SUBS[0];
-function refreshStudentTick(st) {
-  document
-    .querySelectorAll('[data-tick-student="' + st.id + '"]')
-    .forEach((el) => (el.innerHTML = tick(st)));
-}
 function render() {
   paintBrand();
   document.getElementById("roles").innerHTML =
@@ -82,7 +77,6 @@ function render() {
         const a = avgSub(st, V.sub);
         document.getElementById("a" + st.id).textContent =
           a === null ? "–" : a.toFixed(1);
-        refreshStudentTick(st);
       }),
   );
   document.querySelectorAll(".hm b").forEach(
@@ -97,7 +91,6 @@ function render() {
         b.className = v == 1 ? "e" : v == 2 ? "x" : "";
         document.getElementById("ac" + st.id).textContent = attSum(st, V.am);
         save();
-        refreshStudentTick(st);
       }),
   );
   const gt = document.getElementById("gt");

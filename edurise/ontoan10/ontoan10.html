@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Ôn Toán 10 – luyện Toán thi vào lớp 10: bài tập chấm tự động, thi thử theo ma trận, sổ lỗi sai, lộ trình học và cuộc thi theo lớp.">
+    <meta name="theme-color" content="#0B1526">
+    <meta property="og:title" content="Ôn Toán 10 – Luyện thi Toán vào lớp 10">
+    <meta property="og:description" content="Luyện Toán thi vào 10: bài tập, thi thử, sổ lỗi sai, lộ trình học.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Ôn Toán 10">
+    <title>Ôn Toán 10 – Luyện thi Toán vào lớp 10</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <!--
+      ÔN TOÁN 10  |  MỤC LỤC MÃ NGUỒN
+
+      Nhấn Ctrl + F, gõ @ kèm hai chữ số của mục để nhảy tới phần cần đọc.
+      Các nhãn như css/style.css và js/app.js là tên các khối ngay trong tệp này.
+
+      01 CSS chung và giao diện từng trang       19 Điều hướng và khởi động
+      02 Khung HTML và menu                      20 Tổ chức và cơ sở
+      03 Cấu hình và bài mẫu                     21 Hiệu ứng, mẹo và phím tắt
+      04 Hiển thị toán và chấm đáp số            22 Góc vui và thử thách hằng ngày
+      05 Đọc Word và tách câu hỏi                23 Sổ lỗi sai, thi thử và lộ trình
+      06 Dữ liệu cục bộ và phân quyền            24 Thú cưng, thẻ công thức và đồ thị
+      07 Lượt thi, thống kê, lớp và hồ sơ        25 Giáo viên tạo đề từ ảnh hoặc PDF
+      08 Supabase và hàng đợi khi mất mạng       26 Trang chủ học sinh đang dùng
+      09 Kết nối các dịch vụ AI                  27 Đọc ảnh vở, trợ lý và dự đoán điểm
+      10 Khung đăng nhập và dữ liệu học tập      28 Nhập đáp số bằng tiếng Việt
+      11 Giao diện, bài tập và bài nộp           29 Khảo sát, báo cáo và lý thuyết
+      12 Đăng nhập và đăng ký                    30 Giám sát khi làm bài
+      13 Ngân hàng bài và gõ nhanh               31 Nộp và chấm lại bài tự luận
+      14 Vẽ hình, soạn bài và nhập đề            32 Khôi phục tài khoản và Gmail
+      15 Trang chủ theo vai trò                  33 Học hình học từng bước
+      16 Tạo cuộc thi và làm bài thi             34 Thách đấu và giải đấu lớp
+      17 Quản lý lớp và phân tích kết quả        35 Ngoại tuyến, báo lỗi và hoạt động
+      18 Hồ sơ, danh hiệu và bài đăng            36 Máy tính, giấy nháp và công thức
+      
+      ĐỌC THỬ MỘT LUỒNG
+      Mở #/bai → route() tìm trong ROUTES → viewList() lấy bài qua DB.listProblems()
+      → danh sách hiện trong #view. Chọn một bài sẽ đổi URL và gọi viewProblem().
+      Để tìm kiểu dáng của một nút, lấy tên class trong hàm tạo nút rồi tìm .tên-class trong CSS.
+    -->
+    <style src="css/style.css"></style>
+    <style src="css/auth.css"></style>
+    <style src="css/home.css"></style>
+    <style src="css/dash.css"></style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <style src="css/intro.css"></style>
+    <style src="css/stats.css"></style>
+    <style src="css/tchr-home.css"></style>
+    <style src="css/interface.css"></style>
+    <style src="css/org.css"></style>
+    <style src="css/formular.css"></style>
+    <style src="css/effect.css"></style>
+    <style src="css/effect2.css"></style>
+    <style src="css/tip-scrt.css"></style>
+    <style src="css/titles.css"></style>
+    <style src="css/fun-conr.css"></style>
+    <style src="css/practice.css"></style>
+    <style src="css/fun-conr2.css"></style>
+    <style src="css/AI-create-pic.css"></style>
+    <style src="css/stdnt-home.css"></style>
+    <style id="on10-math-fit" src="css/math-fit.css"></style>
+    <style src="css/geo-tchr.css"></style>
+    <style src="css/app-overwrite1.css"></style>
+    <style src="css/app-overwrite2.css"></style>
+  </head>
+  <body>
+    <!-- @02 Khung HTML và menu -->
+    <!-- drawHeader cập nhật các mục trong #nav và tài khoản trong #userbox khi chuyển trang. -->
+    <header class="top">
+      <div class="top-in">
+        <a class="brand" href="#/"><span class="logo">10</span><span>Ôn Toán 10 <small>Luyện thi vào lớp 10</small></span></a>
+        <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="nav userbox">Menu <span aria-hidden="true">☰</span></button>
+        <nav id="nav" aria-label="Điều hướng chính">
+          <a href="#/" data-key="home">Trang chủ</a>
+          <a href="#/bai" data-key="bai">Bài tập</a>
+          <a href="#/cuoc-thi" data-key="cuoc-thi">Cuộc thi</a>
+          <a href="#/nop" data-key="nop">Bài nộp</a>
+          <a href="#/xep-hang" data-key="xep-hang">Xếp hạng</a>
+          <a href="#/giao-vien/lop" data-key="giao-vien">Giáo viên</a>
+        </nav>
+        <div id="userbox" class="userbox"></div>
+      </div>
+    </header>
+    <div class="note">
+      <div class="note-in" id="mode-note">
+        <b>Bản chạy thử</b> – dữ liệu (lớp, tài khoản, bài nộp) đang lưu trong trình duyệt này. Khi nối máy chủ (Supabase), mỗi bạn đăng nhập trên máy riêng.
+      </div>
+    </div>
+    <div id="katex-warn" class="note warn" hidden>
+      <div class="note-in">Không tải được thư viện hiển thị công thức (KaTeX) – kiểm tra kết nối mạng. Công thức đang hiện dạng chữ.</div>
+    </div>
+    <!-- Các hàm view… thay nội dung #view theo URL. toast() hiện thông báo ngắn trong #toast. -->
+    <main id="view" class="wrap"></main>
+    <footer class="foot">Ôn Toán 10 · 28 Phong Định Cảng, Phường Trường Vinh, Tỉnh Nghệ An</footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <!-- @03 Cấu hình và bài mẫu -->
+    <!-- Nạp thư viện trước khi tạo DB. Có đủ URL và khóa công khai thì cả localhost cũng dùng Supabase. -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/seed.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/checker.js"></script>
+    <script src="js/true-false.js"></script>
+    <script src="js/docx-import.js"></script>
+    <script src="js/parser.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/store-supabase.js"></script>
+    <script src="js/auth-fx.js"></script>
+    <script src="js/learning.js"></script>
+    <script src="js/sample_docx"></script>
+    <script src="js/app.js"></script>
+    <script src="js/calc.js"></script>
+    <script src="js/nhap.js"></script>
+    <script src="js/math-fit.js"></script>
+  </body>
+</html>
