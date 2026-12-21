@@ -214,8 +214,8 @@ function digest(st) {
    - "Làm bài" = số đầu điểm giáo viên đã nhập (điểm thường xuyên, giữa kỳ, cuối kỳ của các môn)
    - "Chính xác" = điểm trung bình
    - "Chăm" = số buổi vắng không phép */
-// Ngưỡng cho tick. Cả học kỳ mỗi em có tối đa 5 đầu điểm mỗi môn.
-const TICK = { doneMin: 12, absMax: 2, goodAvg: 7.0, goldDone: 18, goldAvg: 8.0, goldAbs: 1, purpleDone: 15, purpleAvg: 9.0 };
+// Tick xanh lá là mức cơ bản; xanh dương, vàng, tím cần thêm điểm trung bình theo ngưỡng.
+const TICK = { doneMin: 12, absMax: 2, goodAvg: 7.0, blueDone: 15, goldDone: 15, goldAvg: 8.0, goldAbs: 1, purpleDone: 15, purpleAvg: 9.0 };
 function work(st) {
   let n = 0;
   SUBS.forEach((s) => {
@@ -231,15 +231,15 @@ function tickLevel(st) {
   const w = work(st), g = gpa(st), a = absN(st);
   if (w >= TICK.purpleDone && g >= TICK.purpleAvg && a === 0) return 4;
   if (w >= TICK.goldDone && g >= TICK.goldAvg && a <= TICK.goldAbs) return 3;
-  if (w >= TICK.doneMin && g >= TICK.goodAvg && a <= TICK.absMax) return 2;
+  if (w >= TICK.blueDone && g >= TICK.goodAvg && a <= TICK.absMax) return 2;
   if (w >= TICK.doneMin && a <= TICK.absMax) return 1;
   return 0;
 }
 const TICKS = [
   null,
   { t: "Học sinh chăm chỉ", d: "Đi học đều (vắng không phép từ " + TICK.absMax + " buổi trở xuống) và đã có từ " + TICK.doneMin + " đầu điểm." },
-  { t: "Học sinh giỏi, chăm chỉ", d: "Chăm chỉ và điểm trung bình từ " + TICK.goodAvg + " trở lên." },
-  { t: "Học sinh xuất sắc", d: "Làm nhiều bài (từ " + TICK.goldDone + " đầu điểm), điểm trung bình từ " + TICK.goldAvg + " trở lên, vắng không phép tối đa " + TICK.goldAbs + " buổi." },
+  { t: "Học sinh giỏi, chăm chỉ", d: "Chăm chỉ, có từ " + TICK.blueDone + " đầu điểm, điểm trung bình từ " + TICK.goodAvg + " trở lên và vắng không phép tối đa " + TICK.absMax + " buổi." },
+  { t: "Học sinh xuất sắc", d: "Có từ " + TICK.goldDone + " đầu điểm, điểm trung bình từ " + TICK.goldAvg + " trở lên và vắng không phép tối đa " + TICK.goldAbs + " buổi." },
   { t: "Học sinh xuất sắc vượt trội", d: "Không vắng không phép, điểm trung bình từ " + TICK.purpleAvg + " trở lên và có từ " + TICK.purpleDone + " đầu điểm." },
 ];
 const BADGE_PATH = (() => {
