@@ -1,0 +1,30 @@
+/* cheatHtml dựng bảng từ CHEAT. Chỉnh kiểu trình bày ở đây, chỉnh mẫu gõ trong CHEAT. */
+/* ===================== Bảng cách gõ công thức ===================== */
+/* ---------- Bảng cách gõ công thức ---------- */
+.cheat-tip { margin: 10px 0 8px; }
+.cheat-q { width: 100%; border-radius: 12px; margin-bottom: 10px; }
+.cheat-q:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 164, 94, 0.18); outline: none; }
+.cheat-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cheat-tabs button { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: #FFFFFF; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.cheat-tabs button:hover { border-color: var(--gold); }
+.cheat-tabs button.on { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+.cheat-list { max-height: 560px; overflow-y: auto; margin: 0 -6px 10px; padding: 0 6px; overscroll-behavior: contain; }
+.cheat-g h4 { position: sticky; top: 0; z-index: 1; margin: 6px 0 4px; padding: 6px 0; background: #FFFFFF; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-d); }
+.cheat-g h4 span { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.cheat-r { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(0, 1.25fr) 22px; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; border-bottom: 1px solid var(--line-2); cursor: pointer; transition: background 0.15s; }
+.cheat-r[hidden], .cheat-g[hidden] { display: none; }
+.cheat-r:hover, .cheat-r:focus-visible { background: #FBF5E7; outline: none; }
+.cheat-r:focus-visible { box-shadow: inset 0 0 0 2px var(--gold); }
+.cheat-out { overflow-x: auto; overflow-y: hidden; font-size: 15px; }
+.cheat-out .katex-display { margin: 0; text-align: left; }
+.cheat-out .katex-display > .katex { text-align: left; }
+.cheat-m { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cheat-name { font-size: 12.5px; color: var(--muted); }
+.cheat-code { font-family: var(--mono); font-size: 12.5px; color: var(--ink); background: none; padding: 0; white-space: pre-wrap; word-break: break-word; }
+.cheat-add { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #FFFFFF; background: var(--ink); opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.2s; }
+.cheat-r:hover .cheat-add, .cheat-r:focus-visible .cheat-add { opacity: 1; transform: none; }
+.cheat-r.done { animation: cheat-ok 0.7s ease-out; }
+.cheat-r.done .cheat-add { opacity: 1; transform: none; background: #3F8C62; }
+.cheat-none { padding: 16px; text-align: center; }
+@keyframes cheat-ok { from { background: #E5F3EA; } }
+@media (prefers-reduced-motion: reduce) { .cheat-r.done { animation: none; } }

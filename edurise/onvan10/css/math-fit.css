@@ -1,0 +1,17 @@
+/* Hàm tex trong js/render.js tạo khung công thức. fit(box) cuối tệp đo lại khi khung đổi kích thước. */
+.on10-math {max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;vertical-align:middle;line-height:normal;overflow-wrap:normal;white-space:nowrap}
+.on10-inline {display:inline-block;padding:.2em 0;margin-block:-.12em}
+.on10-display {display:block;margin:.55em 0;padding:.4em 0}
+.on10-display .katex-display,.statement .on10-display .katex-display{margin:0;padding:0;overflow:visible;width:max-content;min-width:100%;text-align:center}
+.on10-math>.katex {display:inline-block}
+.on10-math:focus-visible,.hh-stage:focus-visible {outline:2px solid #4264ba;outline-offset:2px}
+.tex-raw,.tex-err {white-space:pre-wrap;overflow-wrap:anywhere}
+.hh-wrap,.hh,.hh-stage,.hh-say,.hh-txt,.tf-line>span,.ex-q,.td-q,.statement,.opt-body,.ex-qs,.hh-why{min-width:0;max-width:100%}
+.hh-stage {overflow:auto;overscroll-behavior:contain;max-height:75vh}
+.hh-stage>.hh-svg {width:100%;height:auto;max-width:none;display:block}
+.hh-stage.on10-large>.hh-svg {width:180%;min-width:640px}
+.on10-tools{display:flex;justify-content:flex-end;margin:6px 0 10px}
+.on10-diagram{max-width:510px;margin:14px auto 0}
+.on10-diagram text{font:600 16px system-ui,sans-serif;fill:#163962;paint-order:stroke;stroke:#fcfdff;stroke-width:4;stroke-linejoin:round}
+@media(max-width:560px){.hh-stage .hh-pt text{font-size:21px}.on10-diagram text{font-size:18px}.on10-math{padding-block:.35em}.hh-wrap{padding:10px!important}}
+@media print{.on10-tools{display:none}.hh-stage.on10-large>.hh-svg{width:100%;min-width:0}.hh-stage{max-height:none}}
