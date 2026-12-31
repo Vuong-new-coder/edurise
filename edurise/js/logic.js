@@ -209,13 +209,13 @@ function digest(st) {
   );
 }
 
-/* ---------- Tick xác nhận: Chăm chỉ (xanh lá), Giỏi và chăm chỉ (xanh dương), Xuất sắc (vàng) ----------
+/* ---------- Tick xác nhận: Chăm chỉ (xanh lá), Giỏi và chăm chỉ (xanh dương), Xuất sắc (vàng), Thủ khoa (tím) ----------
    Hệ thống chưa có phần làm bài tập riêng, nên tạm tính từ dữ liệu có sẵn:
    - "Làm bài" = số đầu điểm giáo viên đã nhập (điểm thường xuyên, giữa kỳ, cuối kỳ của các môn)
    - "Chính xác" = điểm trung bình
    - "Chăm" = số buổi vắng không phép */
 // Ngưỡng cho tick. Cả học kỳ mỗi em có tối đa 5 đầu điểm mỗi môn (số môn nhân 5), muốn tick khó hơn thì tăng doneMin và goldDone.
-const TICK = { doneMin: 12, absMax: 2, goodAvg: 7.0, goldDone: 18, goldAvg: 8.0, goldAbs: 1 };
+const TICK = { doneMin: 12, absMax: 2, goodAvg: 7.0, goldDone: 18, goldAvg: 8.0, goldAbs: 1, topDone: 22, topAvg: 9.0, topAbs: 0 };
 function work(st) {
   let n = 0;
   SUBS.forEach((s) => {
@@ -226,9 +226,10 @@ function work(st) {
   });
   return n;
 }
-// 0: chưa có tick, 1: xanh lá, 2: xanh dương, 3: vàng
+// 0: chưa có tick, 1: xanh lá, 2: xanh dương, 3: vàng, 4: tím
 function tickLevel(st) {
   const w = work(st), g = gpa(st), a = absN(st);
+  if (w >= TICK.topDone && g >= TICK.topAvg && a <= TICK.topAbs) return 4;
   if (w >= TICK.goldDone && g >= TICK.goldAvg && a <= TICK.goldAbs) return 3;
   if (w >= TICK.doneMin && g >= TICK.goodAvg && a <= TICK.absMax) return 2;
   if (w >= TICK.doneMin && a <= TICK.absMax) return 1;
@@ -239,6 +240,7 @@ const TICKS = [
   { t: "Học sinh chăm chỉ", d: "Đi học đều (vắng không phép từ " + TICK.absMax + " buổi trở xuống) và đã có từ " + TICK.doneMin + " đầu điểm." },
   { t: "Học sinh giỏi, chăm chỉ", d: "Chăm chỉ và điểm trung bình từ " + TICK.goodAvg + " trở lên." },
   { t: "Học sinh xuất sắc", d: "Làm nhiều bài (từ " + TICK.goldDone + " đầu điểm), điểm trung bình từ " + TICK.goldAvg + " trở lên, vắng không phép tối đa " + TICK.goldAbs + " buổi." },
+  { t: "Học sinh thủ khoa", d: "Từ " + TICK.topDone + " đầu điểm, điểm trung bình từ " + TICK.topAvg + " trở lên và không vắng không phép buổi nào." },
 ];
 const BADGE_PATH = (() => {
   let d = "";
@@ -254,7 +256,7 @@ const tickSvg = (l) =>
 const tick = (st) => { const l = tickLevel(st); return l ? tickSvg(l) : ""; };
 const tickLegend = () =>
   '<div class="card legend"><b>Tick xác nhận</b>' +
-  [1, 2, 3].map((l) => '<div class="lg">' + tickSvg(l) + "<span><b>" + TICKS[l].t + "</b><br><span class=\"mut\">" + TICKS[l].d + "</span></span></div>").join("") + "</div>";
+  [1, 2, 3, 4].map((l) => '<div class="lg">' + tickSvg(l) + "<span><b>" + TICKS[l].t + "</b><br><span class=\"mut\">" + TICKS[l].d + "</span></span></div>").join("") + "</div>";
 
 // Tổ của học sinh: st.sq (0 đến 3), mặc định theo id
 const sqOf = (st) => (st && [0, 1, 2, 3].includes(+st.sq) ? +st.sq : ((st && +st.id) || 0) % 4);

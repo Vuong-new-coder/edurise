@@ -431,6 +431,11 @@ td input {
   filter: drop-shadow(0 0 3px rgba(245, 180, 0, 0.7));
   animation: glow 2.4s ease-in-out infinite;
 }
+.tick.t4 {
+  color: #a855f7;
+  filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.8));
+  animation: glow4 2.4s ease-in-out infinite;
+}
 .legend {
   margin-top: 12px;
   display: grid;
@@ -1198,4 +1203,8 @@ nav,
   .wrap::-webkit-scrollbar-thumb:active {
     background: var(--sb-thumb-h);
   }
+}
+@keyframes glow4 {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(168, 85, 247, 0.6)); }
+  50% { filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.95)); }
 }
