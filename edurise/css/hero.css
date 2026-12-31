@@ -88,3 +88,30 @@ body{overflow-x:clip}
 .hp .hp-foot [data-save]{border:0;background:linear-gradient(180deg,#cfdcff,#6f95ea);color:#0b1526}
 .hp-foot small{display:block;margin-top:10px;color:var(--mut);font-size:12px}
 @media(prefers-reduced-motion:reduce){.hr-media.zoom,.hr-math span{animation:none}}
+
+/* ---------- Thanh điều hướng một hàng ---------- */
+body:not(.login) header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:12px 24px;background:rgba(15,25,48,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(120,150,220,.25)}
+body:not(.login) header h1{display:flex;align-items:center;gap:12px;flex:none;font-size:22px;white-space:nowrap}
+body:not(.login) header h1::before{content:"";width:44px;height:44px;border-radius:50%;background:#fff url(../logo-edurise.svg) center/70% no-repeat;box-shadow:0 0 0 3px rgba(122,162,240,.35),0 0 18px rgba(122,162,240,.6)}
+body:not(.login) header h1 small{max-width:230px;overflow:hidden;text-overflow:ellipsis;padding:5px 12px;border-radius:99px;border:1px solid rgba(122,162,240,.4);background:rgba(90,130,220,.14);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:1}
+body:not(.login) header nav{order:0;flex:0 1 auto;margin:0 auto;min-width:0;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:18px}
+body:not(.login) header nav::-webkit-scrollbar{display:none}
+body:not(.login) header nav button{flex:none;white-space:nowrap}
+body:not(.login) header nav button[hidden]{display:none}
+body:not(.login) header nav button.on{box-shadow:0 0 16px rgba(90,130,220,.45)}
+body:not(.login) #roles{display:flex;flex:none;align-items:center;gap:10px;padding:0}
+.nv-bell,.nv-user,.nv-out{font-family:'Be Vietnam Pro',sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:pointer}
+.nv-bell:hover,.nv-user:hover,.nv-out:hover{background:rgba(255,255,255,.13)}
+.nv-bell{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.nv-bell em{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:#d8453b;border:2px solid #0f1930;font:700 11px/16px 'Be Vietnam Pro',sans-serif}
+.roles .nv-user{display:flex;align-items:center;gap:10px;padding:4px 16px 4px 5px;border-radius:99px;text-align:left}
+.nv-user i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#0b1526;background:linear-gradient(135deg,#d9e6ff,#7aa2f0);box-shadow:0 0 0 2px #4a6bb0}
+.nv-user span{display:grid;line-height:1.25;white-space:nowrap}
+.nv-user b{font-size:14px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.nv-user small{font-size:10px;font-weight:700;color:#7aa2f0;text-transform:uppercase;letter-spacing:.08em}
+.roles .nv-out{padding:11px 18px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+#scrollbar{position:fixed;left:0;top:0;width:100%;height:3px;z-index:90;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#4a6bb0,#7aa2f0,#d9e6ff);box-shadow:0 0 10px #7aa2f0;pointer-events:none}
+#scrollbar.end{background:linear-gradient(90deg,#3F8C62,#7be0a8);box-shadow:0 0 10px #7be0a8}
+@media(max-width:1400px){body:not(.login) header h1 small{display:none}.nv-user span{display:none}.roles .nv-user{padding:3px}}
+@media(max-width:1000px){body:not(.login) header{flex-wrap:wrap;gap:10px;padding:10px 12px}body:not(.login) #roles{margin-left:auto}body:not(.login) header nav{order:3;flex:1 0 100%}}
+@media(max-width:560px){body:not(.login) header h1{font-size:18px}body:not(.login) header h1::before{width:34px;height:34px}.roles .nv-out{padding:9px 12px}}

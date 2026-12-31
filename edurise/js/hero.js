@@ -252,3 +252,70 @@
     } catch (e) { console.error(e); }
   };
 })();
+
+/* ---------- Thanh điều hướng: chuông, thẻ người dùng, đường sáng tiến độ cuộn ---------- */
+(function () {
+  const bar = document.createElement("div");
+  bar.id = "scrollbar";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bar);
+  const progress = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = "scaleX(" + (max > 1 ? Math.min(1, Math.max(0, scrollY / max)) : 1) + ")";
+    bar.classList.toggle("end", max <= 1 || scrollY >= max - 2);
+  };
+  addEventListener("scroll", progress, { passive: true });
+  addEventListener("resize", progress);
+  if (window.ResizeObserver) new ResizeObserver(progress).observe(document.body);
+
+  const nav = document.getElementById("nav");
+  nav.addEventListener("wheel", (e) => {
+    if (nav.scrollWidth <= nav.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    nav.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
+
+  const base = render;
+  render = function () {
+    base();
+    const on = !!U && !document.body.classList.contains("login");
+    bar.hidden = !on;
+    if (!on) return;
+    const box = document.getElementById("roles");
+    const btns = [...nav.querySelectorAll("button")];
+    const acct = btns.find((b) => b.dataset.t === "acct");
+    if (acct) acct.hidden = true; // mở bằng cách bấm vào tên
+    const active = btns.find((b) => b.classList.contains("on"));
+    if (active) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+
+    const name = String(U.n), last = name.trim().split(" ").pop();
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "nv-user";
+    chip.title = "Tài khoản của tôi";
+    chip.innerHTML = '<i>' + last.charAt(0).toUpperCase() + "</i><span><b>" + name + "</b><small>" + U.r + "</small></span>";
+    chip.onclick = () => { tab = "acct"; render(); };
+    const out = document.createElement("button");
+    out.type = "button";
+    out.className = "nv-out";
+    out.textContent = "Đăng xuất";
+    out.onclick = () => logout();
+    const school = box.querySelector("select");
+    box.replaceChildren(...(school ? [school] : []));
+
+    if (R[role].t.some((t) => t[0] === "reg")) {
+      let n = 0;
+      try { n = PUPILS().filter((r) => r.st === "pending" && (isAll(role) || r.c == U.c)).length; } catch (e) {}
+      const bell = document.createElement("button");
+      bell.type = "button";
+      bell.className = "nv-bell";
+      bell.setAttribute("aria-label", n + " đăng ký chờ duyệt");
+      bell.title = bell.getAttribute("aria-label");
+      bell.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2H9.6a2.5 2.5 0 0 0 2.4 2zm7-6v-5a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>' + (n ? "<em>" + (n > 99 ? "99+" : n) + "</em>" : "");
+      bell.onclick = () => { tab = "reg"; render(); };
+      box.append(bell);
+    }
+    box.append(chip, out);
+    progress();
+  };
+})();
