@@ -31,7 +31,7 @@ const markMsg = () =>
     : "Vai trò này chỉ được xem điểm danh";
 
 function paintBrand() {
-  document.title = CFG.appA + CFG.appB + " – Quản lý học sinh";
+  document.title = CFG.appA + CFG.appB;
   document.getElementById("brand").innerHTML =
     CFG.appA +
     "<i>" +

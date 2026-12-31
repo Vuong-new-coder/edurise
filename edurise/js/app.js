@@ -1,4 +1,4 @@
-document.title = CFG.appA + CFG.appB + " – Quản lý học sinh";
+document.title = CFG.appA + CFG.appB;
 document.getElementById("brand").innerHTML =
   CFG.appA +
   "<i>" +
