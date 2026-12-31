@@ -92,7 +92,7 @@ body{overflow-x:clip}
 /* ---------- Thanh điều hướng một hàng ---------- */
 body:not(.login) header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:12px 24px;background:rgba(15,25,48,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(120,150,220,.25)}
 body:not(.login) header h1{display:flex;align-items:center;gap:12px;flex:none;font-size:22px;white-space:nowrap}
-body:not(.login) header h1::before{content:"";width:44px;height:44px;border-radius:50%;background:#fff url(../logo-edurise.svg) center/70% no-repeat;box-shadow:0 0 0 3px rgba(122,162,240,.35),0 0 18px rgba(122,162,240,.6)}
+body:not(.login) header h1::before{content:"";width:44px;height:44px;border-radius:50%;background:#fff url(../logo-edurise-circle.svg) center/100% no-repeat;box-shadow:0 0 0 3px rgba(122,162,240,.35),0 0 18px rgba(122,162,240,.6)}
 body:not(.login) header h1 small{max-width:230px;overflow:hidden;text-overflow:ellipsis;padding:5px 12px;border-radius:99px;border:1px solid rgba(122,162,240,.4);background:rgba(90,130,220,.14);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:1}
 body:not(.login) header nav{order:0;flex:0 1 auto;margin:0 auto;min-width:0;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:18px}
 body:not(.login) header nav::-webkit-scrollbar{display:none}

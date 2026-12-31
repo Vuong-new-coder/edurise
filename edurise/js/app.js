@@ -1,9 +1,10 @@
 document.title = CFG.appA + CFG.appB;
 document.getElementById("brand").innerHTML =
+  "<span>" + 
   CFG.appA +
   "<i>" +
   CFG.appB +
-  "</i><small>" +
+  "</i></span><small>" +
   CFG.school +
   " · Lớp " +
   CFG.cls +

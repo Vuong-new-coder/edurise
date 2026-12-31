@@ -33,15 +33,14 @@ const markMsg = () =>
 function paintBrand() {
   document.title = CFG.appA + CFG.appB;
   document.getElementById("brand").innerHTML =
+    "<span>" + 
     CFG.appA +
     "<i>" +
     CFG.appB +
-    "</i><small>" +
+    "</i></span><small>" +
     CFG.school +
-    " · " +
-    (isAll(role)
-      ? "Toàn trường, " + CLASSES.length + " lớp"
-      : "Lớp " + CFG.cls) +
+    " · Lớp " +
+    CFG.cls +
     " · " +
     CFG.term +
     "</small>";
