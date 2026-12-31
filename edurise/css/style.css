@@ -1232,3 +1232,8 @@ nav,
 @media (prefers-reduced-motion: reduce) {
   .tick.t3, .tick.t4, .tick.t4 > path, .tick .spark { animation: none; }
 }
+
+/* ---- Ô điểm danh sáng, dễ nhìn (cả sáng và tối) ---- */
+.rank .hm b[data-i] { background: #22c55e; color: #052e16; font-weight: 800; box-shadow: 0 0 8px rgba(34,197,94,.45); }
+.rank .hm b[data-i].e { background: #facc15; color: #422006; box-shadow: 0 0 8px rgba(250,204,21,.5); }
+.rank .hm b[data-i].x { background: #ef4444; color: #fff; box-shadow: 0 0 8px rgba(239,68,68,.55); }
