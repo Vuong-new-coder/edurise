@@ -252,7 +252,8 @@ const BADGE_PATH = (() => {
 })();
 const tickSvg = (l) =>
   '<svg class="tick t' + l + '" viewBox="0 0 24 24" role="img" aria-label="' + TICKS[l].t + '"><title>' + TICKS[l].t + ": " + TICKS[l].d +
-  '</title><path d="' + BADGE_PATH + '" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  '</title><path d="' + BADGE_PATH + '" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+  (l === 4 ? '<path class="spark" d="M23 -2l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/><path class="spark" d="M1 17l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>' : "") + "</svg>";
 const tick = (st) => { const l = tickLevel(st); return l ? tickSvg(l) : ""; };
 const tickLegend = () =>
   '<div class="card legend"><b>Tick xác nhận</b>' +
