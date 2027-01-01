@@ -1,0 +1,15 @@
+/* Danh sách chọn: đồng bộ với giao diện chung. Nạp CUỐI CÙNG. */
+select,.er-btn{min-height:46px;border-radius:14px!important;font-weight:600;background-color:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+header select,header .er-btn{background:rgba(90,130,220,.16)!important;color:#fff!important;border-color:rgba(122,162,240,.45)!important;border-radius:99px!important}
+.er-panel{padding:8px;border-radius:18px!important;background:var(--card)!important;border:1px solid #B4935C!important;box-shadow:0 24px 50px -18px rgba(0,0,0,.55)!important;backdrop-filter:blur(12px)}
+.er-list>*{margin:2px 0;padding:10px 14px!important;border-radius:11px!important}
+.er-list>*:hover{background:var(--ok)!important}
+.er-list>[aria-selected=true]{background:linear-gradient(180deg,#cfdcff,#6f95ea)!important;color:#0b1526!important;font-weight:700}
+option{background:var(--card);color:var(--ink)}
+input.fx-red{border:2px solid #d8453b!important;background:rgba(216,69,59,.18)!important}
+.fx-req{margin-bottom:12px;border:1px solid #d8453b}
+.btn.fx-del{background:#b9362d;color:#fff}
+.fx-chat{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;margin:10px 0}
+.fx-b{align-self:flex-start;max-width:80%;padding:8px 12px;border-radius:14px;background:var(--ok);overflow-wrap:anywhere}
+.fx-b.me{align-self:flex-end;border:1px solid #B4935C}
+.fx-b small{display:block;color:var(--mut);font-size:11px}
