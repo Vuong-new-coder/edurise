@@ -38,7 +38,7 @@ begin
   if (auth.jwt() ->> 'email') is distinct from 'admin@users.edurise.app' then
     raise exception 'Chỉ Admin được đổi số phân hiệu';
   end if;
-  if p_no < 1 or p_no > 99 then raise exception 'Số phân hiệu từ 1 đến 99'; end if;
+  if p_no < 0 or p_no > 99 then raise exception 'Số phân hiệu từ 0 đến 99'; end if;
   select school_id, no into sid, old from public.campuses where id = p_campus;
   if not found then raise exception 'Không thấy phân hiệu'; end if;
   select id into other from public.campuses where school_id = sid and no = p_no and id <> p_campus;

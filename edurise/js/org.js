@@ -19,7 +19,7 @@ V.org = () => {
             levels = [...new Set(mine.map((k) => k.level))].sort((a, b) => a - b);
           return (
             '<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>' + cp.name + '</b><span class="mut">' + mine.length + " lớp</span>" +
-            (isSysAdmin() ? '<label class="mut">Số <input id="cn' + cp.id + '" type="number" min="1" max="99" value="' + (cp.no || "") + '" style="width:64px"></label><button class="btn alt" onclick="orgSetNo(' + quote(cp.id) + ')">Gán số</button>' : "") +
+            (isSysAdmin() ? '<label class="mut">Số <input id="cn' + cp.id + '" type="number" min="0" max="99" value="' + (cp.no ?? "") + '" style="width:64px"></label><button class="btn alt" onclick="orgSetNo(' + quote(cp.id) + ')">Gán số</button>' : "") +
             (can && !mine.length ? '<button class="btn alt" onclick="orgDelCampus(' + quote(cp.id) + ')">' + (V.delAsk == cp.id ? "Xác nhận xóa" : "Xóa phân hiệu") + "</button>" : "") +
             "</div>" +
             (levels.length
@@ -49,7 +49,7 @@ V.org = () => {
     : '<div class="card mut" style="margin-top:12px">Trường chưa có phân hiệu.</div>';
   return (
     "<h2>Cơ cấu trường: " + CFG.school + "</h2>" +
-    '<p class="mut">Trường → Phân hiệu → Khối → Lớp → Tổ → Thành viên. Tổ và thành viên quản lý ở tab "Tổ học tập" của từng lớp. Tên lớp không được trùng trong cùng một trường. Khi tạo lớp, hệ thống tự thêm số phân hiệu vào sau tên lớp: nhập 9A ở phân hiệu 2 sẽ thành 9A2.</p>' +
+    '<p class="mut">Trường → Phân hiệu → Khối → Lớp → Tổ → Thành viên. Tổ và thành viên quản lý ở tab "Tổ học tập" của từng lớp. Tên lớp không được trùng trong cùng một trường. Khi tạo lớp, hệ thống tự thêm số phân hiệu vào sau tên lớp: nhập 9A ở phân hiệu 2 sẽ thành 9A2. Phân hiệu số 0 thì giữ nguyên tên lớp.</p>' +
     (isSysAdmin()
       ? '<div class="card"><b>Thêm trường mới</b><div class="row" style="margin-top:8px"><input id="osn" placeholder="Tên trường" style="flex:1;min-width:200px"><input id="osc" placeholder="Mã trường, ví dụ TV3" style="width:170px" autocapitalize="characters"><button class="btn" onclick="orgAddSchool()">Tạo trường</button></div></div>'
       : "") +
@@ -93,17 +93,18 @@ window.orgAddCampus = () => {
 window.orgAddClass = () => {
   const b = orgVal("oln").toUpperCase(),
     cp = ORG.campuses.find((c) => c.id == orgVal("olc"));
-  if (!cp || !cp.no) return toast("Chưa có số phân hiệu, hãy chạy SQL cập nhật và tải lại trang");
+  if (!cp || cp.no == null) return toast("Chưa có số phân hiệu, hãy chạy SQL cập nhật và tải lại trang");
   if (!/^[0-9A-Z]{0,5}[A-Z]$/.test(b))
     return toast("Tên lớp gồm chữ và số, kết thúc bằng chữ cái, ví dụ 9A (số phân hiệu tự thêm vào sau)");
-  const n = b + cp.no;
+  const n = b + (cp.no || ""); // số 0: không thêm số vào tên lớp
   return orgDo("create_class", { p_campus: cp.id, p_level: +orgVal("oll"), p_name: n }, "tạo lớp " + n);
 };
 window.orgSetNo = (id) => {
   const c = ORG.campuses.find((x) => x.id == id),
-    v = +((document.getElementById("cn" + id) || {}).value);
+    raw = orgVal("cn" + id),
+    v = +raw;
   if (!c) return;
-  if (!Number.isInteger(v) || v < 1 || v > 99) return toast("Số phân hiệu từ 1 đến 99");
+  if (raw === "" || !Number.isInteger(v) || v < 0 || v > 99) return toast("Số phân hiệu từ 0 đến 99");
   if (v == c.no) return toast("Phân hiệu này đã mang số " + v);
   return orgDo("set_campus_no", { p_campus: id, p_no: v }, "gán số " + v + " cho phân hiệu " + c.name);
 };
